@@ -1,4 +1,3 @@
-# food-ordering-frontend
 # Food Ordering (working title): the website
 
 This is the website people use to order food. Customers find restaurants near them, choose their dishes, pay and watch a live countdown until their food arrives. Restaurant owners and admins get their own pages too.
