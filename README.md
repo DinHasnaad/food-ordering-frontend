@@ -1,31 +1,41 @@
 # food-ordering-frontend
-Food Ordering (working title): frontend
-The website for the Food Ordering app: customers find restaurants near them, order, pay and follow a live delivery countdown. Restaurant owners and admins have their own pages.
+# Food Ordering (working title): the website
 
-This repo is the frontend (React + TypeScript). The API lives in food-ordering-backend, whose README has the full customer journey and the known limitations.
+This is the website people use to order food. Customers find restaurants near them, choose their dishes, pay and watch a live countdown until their food arrives. Restaurant owners and admins get their own pages too.
 
-Pages
-Page	Who	What it does
-Home	anyone	postcode search with suggestions (or browser location), restaurants near me, cuisine filter
-Restaurant menu	anyone	dishes with photos, sizes, diet and halal badges, filters, Add to cart
-Sign up and Log in	anyone	email or Google; after logging in you go back to where you were
-Profile	customer	name, phone and delivery address; log out
-Cart	customer	quantities, sizes, one restaurant at a time
-Checkout	customer	address, price breakup, test payment
-My orders	customer	status steps and the live delivery countdown; rate a delivered order
-Owner dashboard	restaurant owner	my restaurants, my menu and prices, dish photo upload
-Admin	admin	approve or reject restaurants and dishes, set the platform fees
-How it is built
-React + TypeScript, built with Vite, with React Router for the pages
-Login and cart details shared across pages with React Context
-Works on a phone screen as well as a laptop
-Sprints
-Sprint	Pages	Dates
-1	app layout and navbar, Home, menu, sign up and log in, profile	9 to 16 Dec 2026
-2	cart, checkout, My orders with countdown, search and filters, ratings	17 to 24 Dec 2026
-3	owner dashboard, admin page	4 to 5 Jan 2027
-Every page is a GitHub issue with acceptance criteria and a sprint milestone: see the issues.
+The behind-the-scenes part (the API and database) is in [food-ordering-backend](https://github.com/DinHasnaad/food-ordering-backend). Its README has the full customer journey and the known limitations.
 
-Where it runs
-While it is being built: on the developer's laptop with the Vite dev server, talking to the local backend.
-Final version: built with npm run build and served from AWS, talking to the backend on EC2.
+## What you can do on the website
+
+**As a customer**
+- Type your postcode (or let the browser find you) and see restaurants that deliver to you
+- Look through menus, pick a size and spot Vegetarian, Vegan, Halal and Non-halal dishes at a glance
+- Browse freely, and only sign up or log in when you are ready to order
+- Check out with a clear breakdown of what you are paying
+- Watch a live countdown on My orders until your food arrives
+- Rate the restaurant afterwards
+
+**As a restaurant owner**
+- Add your restaurants, menus, prices and dish photos
+
+**As an admin**
+- Approve new restaurants and dishes, and set the platform fees
+
+## Built with
+
+React and TypeScript. It works on a phone as well as a laptop.
+
+## When each part is ready
+
+| Sprint | What will be ready | Dates |
+| --- | --- | --- |
+| 1 | Home page, menus, sign up, log in and profile | 9 to 16 Dec 2026 |
+| 2 | Cart, checkout, My orders with the countdown, search, filters and ratings | 17 to 24 Dec 2026 |
+| 3 | Restaurant owner and admin pages | 4 to 5 Jan 2027 |
+
+Progress is tracked in the [issues](https://github.com/DinHasnaad/food-ordering-frontend/issues).
+
+## Where it runs
+
+While it is being built it runs on a laptop. The finished website runs on AWS.
+
