@@ -70,8 +70,9 @@ Postcode at the top, quick categories (crisps, cold drinks, wraps, toasties, noo
 ![Menu](docs/screenshots/02-menu-filters-sizes.png)
 Every dish shows its prep time, diet and halal labels, allergens and sizes. Filters hide dishes by diet, halal or any of the 14 UK allergens.
 
-2b. New customers sign up
-![Sign up] (docs/screenshots/03a-sign-up.png)
+### 2b. New customers sign up
+
+![Sign up](docs/screenshots/03a-sign-up.png)
 
 Full name, email, UK mobile and a strong password. Each box shows a clear message if it is wrong, and an email can only be used once. This page is already built and connected to the backend.
 
