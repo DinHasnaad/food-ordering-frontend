@@ -1,0 +1,32 @@
+// App.tsx
+// The app's "map": which page shows for which web address.
+
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import HomePage from "./pages/HomePage";
+import MenuPage from "./pages/MenuPage";
+import SignUpPage from "./pages/SignUpPage";
+import LogInPage from "./pages/LogInPage";
+import ProfilePage from "./pages/ProfilePage";
+
+function App() {
+  return (
+    // BrowserRouter = turns on page changes using the address bar
+    <BrowserRouter>
+      {/* Navbar sits OUTSIDE <Routes>, so it shows on every page */}
+      <Navbar />
+
+      {/* Routes = shows ONE page: the one whose path matches the address */}
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        {/* :id is a placeholder, e.g. /restaurants/3 shows restaurant 3's menu */}
+        <Route path="/restaurants/:id" element={<MenuPage />} />
+        <Route path="/signup" element={<SignUpPage />} />
+        <Route path="/login" element={<LogInPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
