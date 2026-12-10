@@ -1,0 +1,167 @@
+/* index.css
+   SnackTrack look and feel, used by the whole app.
+   Colours: cream background, tomato red, dark brown text. Font: Nunito. */
+
+/* Load the Nunito font from Google Fonts */
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap");
+
+/* Colour "variables" we can reuse everywhere, e.g. var(--red) */
+:root {
+  --cream: #fff8f0;
+  --red: #b3341c;
+  --red-light: #fbe9e4;
+  --ink: #2b1d16; /* main text colour */
+  --muted: #7a6a60; /* grey-brown for less important text */
+  --line: #efe3d6; /* borders */
+}
+
+/* box-sizing: border-box = padding is counted INSIDE a box's width (easier layouts) */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Nunito", sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+}
+
+/* ---------- Navbar ---------- */
+.navbar {
+  display: flex; /* put items in a row */
+  align-items: center; /* line them up vertically */
+  justify-content: space-between; /* logo on the left, links on the right */
+  flex-wrap: wrap; /* on a small phone, links drop to a new line */
+  gap: 12px;
+  padding: 14px 24px;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--red);
+  text-decoration: none; /* no underline on the logo link */
+}
+
+/* The ⚡ in a red rounded square, like the mockup */
+.bolt {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--red);
+  font-size: 18px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-weight: 700;
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.nav-links a:hover {
+  color: var(--red);
+}
+
+/* Red "Sign up" button */
+.nav-links a.button {
+  background: var(--red);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 10px;
+}
+
+/* "Log out" is a button that looks like a link */
+.link-button {
+  background: none;
+  border: none;
+  font: inherit;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* "Log in" = white button with a red border (like the screenshots) */
+.nav-links a.button.ghost {
+  background: white;
+  color: var(--red);
+  border: 2px solid var(--red);
+  padding: 6px 14px;
+}
+
+/* Red Cart button, with the count in a dark bubble on its top-right corner */
+.button.cart {
+  position: relative; /* lets the bubble sit relative to the button */
+  background: var(--red);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.cart-count {
+  position: absolute; /* placed on the corner of the Cart button */
+  top: -8px;
+  right: -8px;
+  background: var(--ink);
+  color: white;
+  border-radius: 999px;
+  font-size: 11px;
+  padding: 2px 7px;
+}
+
+/* ---------- Pages ---------- */
+/* Every page sits in the middle, max 1100px wide, with space around it */
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+h1 {
+  font-weight: 900;
+}
+
+/* ---------- Phones ---------- */
+/* @media = these rules only apply when the screen is 600px wide or less */
+@media (max-width: 600px) {
+  .navbar {
+    padding: 12px 16px;
+  }
+  .logo {
+    font-size: 20px;
+  }
+  .nav-links {
+    gap: 12px;
+    font-size: 14px;
+  }
+}
+
+/* ---------- Logo tagline ---------- */
+/* Stack the name and the tagline on top of each other */
+.logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+/* Small grey capitals under the name */
+.tagline {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase; /* show in CAPITALS without typing them */
+  letter-spacing: 0.3px;
+}
