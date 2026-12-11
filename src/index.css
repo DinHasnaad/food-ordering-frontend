@@ -165,3 +165,175 @@ h1 {
   text-transform: uppercase; /* show in CAPITALS without typing them */
   letter-spacing: 0.3px;
 }
+
+/* ---------- Log in and Sign up pages (screenshot 03) ---------- */
+/* Two columns: welcome text on the left, the card on the right */
+.auth-page {
+  display: grid;
+  grid-template-columns: 1fr 440px;
+  gap: 40px;
+  align-items: center;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+
+.auth-intro h1 {
+  font-size: 34px;
+  line-height: 1.15;
+  margin: 12px 0;
+}
+
+.muted {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Small coloured label, e.g. "⚡ Takes 30 seconds" */
+.tag {
+  display: inline-block;
+  border-radius: 7px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.tag-time {
+  background: #fff1d6;
+  color: #c77700;
+}
+
+.perks {
+  list-style: none; /* no bullet dots */
+  padding: 0;
+  font-weight: 700;
+  line-height: 2;
+}
+
+/* The white card with a soft shadow */
+.auth-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 20px 50px rgba(80, 40, 20, 0.12);
+}
+
+/* Log in / Sign up tabs at the top of the card */
+.tabs {
+  display: flex;
+  background: var(--cream);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 20px;
+}
+
+.tab {
+  flex: 1; /* both tabs take half the width */
+  text-align: center;
+  padding: 9px;
+  border-radius: 9px;
+  font-weight: 800;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.tab.active {
+  background: white;
+  color: var(--ink);
+}
+
+/* Form labels and boxes */
+.auth-card label {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+.input {
+  width: 100%;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: inherit;
+  font-weight: 600;
+}
+
+/* Red outline when the box is selected */
+.input:focus {
+  outline: none;
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px var(--red-light);
+}
+
+/* Red text under a box that is wrong */
+.field-error {
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 700;
+  margin: 6px 0 0;
+}
+
+/* Message box above the button: red for errors, green for success */
+.form-message {
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-weight: 700;
+  font-size: 14px;
+  margin-top: 14px;
+}
+
+.form-message.error {
+  background: var(--red-light);
+  color: var(--red);
+}
+
+.form-message.success {
+  background: #e4f3ea;
+  color: #2e7d4f;
+}
+
+/* Big red full-width button */
+.btn-primary {
+  width: 100%;
+  margin-top: 18px;
+  background: var(--red);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 14px;
+  font: inherit;
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* Greyed out while waiting for the server */
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.switch {
+  text-align: center;
+  font-size: 14px;
+  margin-top: 16px;
+}
+
+.switch a {
+  color: var(--red);
+  font-weight: 800;
+}
+
+/* On phones and small tablets: one column, card under the text */
+@media (max-width: 800px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+    padding: 24px 16px;
+  }
+  .auth-intro h1 {
+    font-size: 26px;
+  }
+}
