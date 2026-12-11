@@ -14,8 +14,8 @@ function Navbar() {
   const cartCount = 0;
 
   // Log out: forget the token, then go to Home
-  function handleLogOut() {
-    logOut();
+  async function handleLogOut() {
+    await logOut();
     navigate("/");
   }
 

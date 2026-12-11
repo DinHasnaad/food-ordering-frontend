@@ -34,7 +34,11 @@ type GoogleAccounts = {
 };
 
 // What our backend sends back after a good Google log in
-type LoginReply = { access_token: string; token_type: string };
+type LoginReply = {
+  access_token: string;
+  refresh_token: string;
+  token_type: string;
+};
 
 function GoogleButton() {
   const codeClientRef = useRef<CodeClient | null>(null); // Google's popup helper, once loaded
@@ -57,7 +61,8 @@ function GoogleButton() {
       const result = await postJson("/api/auth/google", { code: reply.code });
       setStatus(result.status);
       if (result.status.state === "success") {
-        logIn((result.data as LoginReply).access_token); // save OUR token for the whole app
+        const reply = result.data as LoginReply;
+        logIn(reply.access_token, reply.refresh_token); // save OUR tokens for the whole app
         navigate("/");
       }
     }
