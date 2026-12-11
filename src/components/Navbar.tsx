@@ -2,13 +2,22 @@
 // The top menu shown on EVERY page: logo, links, and the cart icon.
 
 // Link = React Router's version of <a>. It changes page WITHOUT reloading the whole site.
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 function Navbar() {
-  // Placeholders for now. In story #4 (log in) these come from AuthContext,
-  // and in story #6 (cart) the count comes from CartContext.
-  const isLoggedIn = false;
+  // Who is logged in comes from AuthContext (shared by the whole app)
+  const { isLoggedIn, logOut } = useAuth();
+  const navigate = useNavigate();
+
+  // Placeholder for now: in story #6 (cart) the count comes from CartContext
   const cartCount = 0;
+
+  // Log out: forget the token, then go to Home
+  function handleLogOut() {
+    logOut();
+    navigate("/");
+  }
 
   return (
     <nav className="navbar">
@@ -29,7 +38,9 @@ function Navbar() {
         {isLoggedIn ? (
           <>
             <Link to="/profile">Profile</Link>
-            <button className="link-button">Log out</button>
+            <button className="link-button" onClick={handleLogOut}>
+              Log out
+            </button>
           </>
         ) : (
           <>
