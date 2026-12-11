@@ -334,7 +334,22 @@ h1 {
     padding: 24px 16px;
   }
   .auth-intro h1 {
-    font-size: 26px;
+    font-size: 22px;
+    margin: 0;
+  }
+  /* "First eyesight": on a small screen show only the heading, then the form
+     straight away. The tag, the welcome text and the 3 perks are hidden. */
+  .auth-intro .tag,
+  .auth-intro p,
+  .perks {
+    display: none;
+  }
+  .auth-page {
+    gap: 12px;
+  }
+  /* A bit less padding inside the card, so more of the form fits */
+  .auth-card {
+    padding: 20px;
   }
 }
 
@@ -361,4 +376,56 @@ h1 {
   flex: 1;
   height: 1px;
   background: var(--line);
+}
+
+/* Our own Google button: white, full width, same shape as the red button */
+.btn-google {
+  width: 100%;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 10px;
+
+  padding: 12px;
+
+  border: 1px solid var(--line);
+
+  border-radius: 12px;
+
+  background: white;
+
+  color: var(--ink);
+
+  font: inherit;
+
+  font-weight: 700;
+
+  cursor: pointer;
+}
+.btn-google:hover {
+  background: var(--cream);
+}
+/* The coloured "G" in a small circle */
+.google-g {
+  font-weight: 800;
+
+  color: #4285f4;
+
+  border: 1px solid var(--line);
+
+  border-radius: 50%;
+
+  width: 24px;
+
+  height: 24px;
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
 }

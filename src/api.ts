@@ -19,7 +19,7 @@ export function toApiStatus(statusCode: number, body: string): ApiStatus {
   if (statusCode === 0) {
     return {
       state: "failure",
-      message: "Cannot reach the server. Is the backend running?",
+      message: "Cannot reach server. Please try again.",
     };
   }
   // 200 to 299 = success (200 OK, 201 Created...)
