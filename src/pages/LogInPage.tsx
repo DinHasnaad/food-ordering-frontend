@@ -8,6 +8,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { API_URL } from "../api";
 import { useAuth } from "../context/AuthContext";
 import { useHtmxForm } from "../useHtmxForm";
+import GoogleButton from "../components/GoogleButton";
 
 // What the backend sends back after a good log in
 type LoginReply = { access_token: string; token_type: string };
@@ -105,7 +106,8 @@ function LogInPage() {
             {status.state === "loading" ? "Logging in..." : "Log in →"}
           </button>
         </form>
-
+        {/* Google sign in: same button on Log in and Sign up */}
+        <GoogleButton />
         <p className="switch muted">
           New here? <Link to="/signup">Sign up</Link>
         </p>

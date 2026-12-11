@@ -337,3 +337,28 @@ h1 {
     font-size: 26px;
   }
 }
+
+/* ---------- Google button (Log in and Sign up pages) ---------- */
+.google-login {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+/* A thin line with "or" in the middle */
+.or-line {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.or-line::before,
+.or-line::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}

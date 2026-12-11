@@ -43,3 +43,25 @@ export function toApiStatus(statusCode: number, body: string): ApiStatus {
     message: "Something went wrong. Please try again.",
   };
 }
+
+// SHARED FETCH HELPER for calls that are NOT a form (e.g. Google login, loading data).
+// Sends JSON with POST and gives back the ApiStatus plus the backend's JSON reply.
+export async function postJson(
+  path: string,
+  body: unknown,
+): Promise<{ status: ApiStatus; data: unknown }> {
+  try {
+    const response = await fetch(`${API_URL}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const text = await response.text();
+    const status = toApiStatus(response.status, text); // same shared function as the forms
+    const data = status.state === "success" ? JSON.parse(text) : null;
+    return { status, data };
+  } catch {
+    // fetch itself failed: the backend is not running or not reachable
+    return { status: toApiStatus(0, ""), data: null };
+  }
+}
