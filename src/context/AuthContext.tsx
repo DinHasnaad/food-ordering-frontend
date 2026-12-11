@@ -2,16 +2,20 @@
 // Remembers who is logged in, for the WHOLE app.
 // Any page or component can ask "is someone logged in?" with useAuth(),
 // instead of passing the token down from page to page.
+// Since #8 it keeps TWO tokens:
+//   access token  (15 min) -> sent with every request
+//   refresh token (7 days) -> swapped for a new access token when it runs out (see authFetch in api.ts)
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { postJson } from "../api";
 
 // What every component can read or call
 type AuthContextValue = {
-  token: string | null; // the JWT from the backend, or null if logged out
+  token: string | null; // the access token, or null if logged out
   isLoggedIn: boolean;
-  logIn: (token: string) => void; // save the token after a good log in
-  logOut: () => void; // forget the token
+  logIn: (accessToken: string, refreshToken: string) => void; // save both tokens after a good log in
+  logOut: () => Promise<void>; // tell the backend, then forget both tokens
 };
 
 // The "shared box". It starts empty (null) until AuthProvider fills it.
@@ -24,15 +28,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.getItem("token"),
   );
 
-  function logIn(newToken: string) {
-    localStorage.setItem("token", newToken); // keep it after a refresh
-    setToken(newToken); // tell React: redraw, someone is logged in
+  function logIn(accessToken: string, refreshToken: string) {
+    localStorage.setItem("token", accessToken); // keep them after a page refresh
+    localStorage.setItem("refreshToken", refreshToken);
+    setToken(accessToken); // tell React: redraw, someone is logged in
   }
 
-  function logOut() {
+  async function logOut() {
+    const refreshToken = localStorage.getItem("refreshToken");
+    if (refreshToken !== null) {
+      // Ask the backend to revoke the refresh token, so it can never be used again
+      await postJson("/api/auth/logout", { refresh_token: refreshToken });
+    }
     localStorage.removeItem("token");
+    localStorage.removeItem("refreshToken");
     setToken(null);
   }
+
+  // authFetch (api.ts) sends the event "auth:expired" when the refresh token no longer works.
+  // Then we show the customer as logged out.
+  useEffect(() => {
+    function handleExpired() {
+      setToken(null);
+    }
+    window.addEventListener("auth:expired", handleExpired);
+    return () => window.removeEventListener("auth:expired", handleExpired);
+  }, []);
 
   return (
     <AuthContext.Provider

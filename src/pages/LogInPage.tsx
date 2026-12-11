@@ -11,7 +11,11 @@ import { useHtmxForm } from "../useHtmxForm";
 import GoogleButton from "../components/GoogleButton";
 
 // What the backend sends back after a good log in
-type LoginReply = { access_token: string; token_type: string };
+type LoginReply = {
+  access_token: string;
+  refresh_token: string;
+  token_type: string;
+};
 
 function LogInPage() {
   const [emptyError, setEmptyError] = useState(""); // shown if a box is empty
@@ -39,7 +43,8 @@ function LogInPage() {
     },
     // CALLBACK when the backend says OK: save the token, go Home
     onSuccess: (data) => {
-      logIn((data as LoginReply).access_token);
+      const reply = data as LoginReply;
+      logIn(reply.access_token, reply.refresh_token); // save BOTH tokens
       navigate("/");
     },
   });

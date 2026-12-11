@@ -65,3 +65,81 @@ export async function postJson(
     return { status: toApiStatus(0, ""), data: null };
   }
 }
+
+// Swaps the refresh token for a NEW pair of tokens. Returns true if it worked.
+// If two requests both find the access token has run out at the same moment,
+// they SHARE one refresh (refreshing), because a refresh token only works once.
+let refreshing: Promise<boolean> | null = null;
+
+function refreshTokens(): Promise<boolean> {
+  if (refreshing === null) {
+    refreshing = (async () => {
+      const result = await postJson("/api/auth/refresh", {
+        refresh_token: localStorage.getItem("refreshToken"),
+      });
+      if (result.status.state === "success") {
+        const tokens = result.data as {
+          access_token: string;
+          refresh_token: string;
+        };
+        localStorage.setItem("token", tokens.access_token); // save the NEW pair
+        localStorage.setItem("refreshToken", tokens.refresh_token);
+        return true;
+      }
+      return false;
+    })();
+    refreshing.finally(() => {
+      refreshing = null;
+    }); // ready for next time
+  }
+  return refreshing;
+}
+
+// SHARED HELPER for calls that need the customer to be LOGGED IN (profile, cart, orders...).
+// 1. Sends the access token in the header: "Authorization: Bearer <token>"
+// 2. If the backend says 401 (access token ran out), it QUIETLY gets a new pair of tokens
+//    with refreshTokens() and tries once more. The customer never notices.
+// 3. If the refresh token doesn't work either, it forgets the tokens and tells AuthContext.
+export async function authFetch(
+  path: string,
+  options: RequestInit = {},
+): Promise<{ status: ApiStatus; data: unknown }> {
+  // Small inner function: send the request with whatever access token is saved now
+  async function send(): Promise<Response> {
+    return fetch(`${API_URL}${path}`, {
+      ...options, // keep method, body etc. from the caller
+      headers: {
+        ...options.headers,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+    });
+  }
+
+  try {
+    let response = await send();
+
+    if (response.status === 401) {
+      // Access token ran out: try the refresh token
+      if (await refreshTokens()) {
+        response = await send(); // try the request again
+      } else {
+        // Refresh token is expired or revoked: the customer must log in again
+        localStorage.removeItem("token");
+        localStorage.removeItem("refreshToken");
+        window.dispatchEvent(new Event("auth:expired")); // AuthContext listens for this
+        return {
+          status: { state: "failure", message: "Please log in again." },
+          data: null,
+        };
+      }
+    }
+
+    const text = await response.text();
+    const status = toApiStatus(response.status, text);
+    const data =
+      status.state === "success" && text !== "" ? JSON.parse(text) : null;
+    return { status, data };
+  } catch {
+    return { status: toApiStatus(0, ""), data: null };
+  }
+}
