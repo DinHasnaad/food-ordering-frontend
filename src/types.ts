@@ -1,0 +1,34 @@
+// types.ts
+// TypeScript TYPES for the data the backend sends us.
+// They match the backend's Pydantic schemas in app/schemas/restaurant.py,
+// so TypeScript warns us if we use a field name that doesn't exist.
+
+// One dish (backend: MenuItemOut)
+export type MenuItem = {
+  id: number;
+  name: string;
+  description: string | null; // null = no description
+  section: string; // "Starters" | "Mains" | "Desserts" | "Drinks"
+  price: number; // e.g. 5.49
+  photo_url: string | null; // null = no photo yet, we show a placeholder
+  diet_type: "vegetarian" | "vegan" | "non_veg"; // union type: only these 3 values
+  halal_status: "halal" | "non_halal" | "not_applicable";
+  prep_minutes: number; // 0 = ready now (crisps, cans)
+  is_available: boolean; // false = sold out
+};
+
+// One heading with its dishes (backend: MenuSection)
+export type MenuSection = {
+  section: string;
+  items: MenuItem[];
+};
+
+// The whole menu reply (backend: RestaurantMenu)
+export type RestaurantMenu = {
+  id: number;
+  name: string;
+  cuisine: string;
+  opening_hours: Record<string, string>; // e.g. { mon: "11:00-23:00", ... }
+  delivery_fee: number;
+  sections: MenuSection[];
+};
