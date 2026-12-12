@@ -12,10 +12,6 @@ import DishCard from "../components/DishCard";
 
 import "./MenuPage.css"; // styles for the Menu page and its dish cards
 
-// JavaScript's getDay() gives 0 for Sunday, 1 for Monday...
-// This list turns that number into the key used in opening_hours ("sun", "mon"...)
-const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
-
 function MenuPage() {
   // useParams reads the :id part of the address, e.g. "1" from /restaurants/1
   const { id } = useParams();
@@ -56,9 +52,6 @@ function MenuPage() {
     );
   }
 
-  // Today's opening hours, e.g. "11:00-23:00" (the open/closed check comes with #28)
-  const todayHours = menu.opening_hours[DAY_KEYS[new Date().getDay()]];
-
   return (
     <main className="page">
       {/* Breadcrumb: Home › Wrap Rapid. Link (not a plain link) changes page without reloading the whole site */}
@@ -72,7 +65,10 @@ function MenuPage() {
         <p className="muted">
           {menu.cuisine} · Delivery £{menu.delivery_fee.toFixed(2)}
         </p>
-        <span className="tag tag-open">🕒 Today {todayHours}</span>
+        {/* Green when open, grey when closed (worked out by the backend, #28) */}
+        <span className={menu.is_open ? "tag tag-open" : "tag tag-closed"}>
+          🕒 {menu.open_label}
+        </span>
       </section>
 
       {/* One block per section: heading, then a grid of dish cards */}

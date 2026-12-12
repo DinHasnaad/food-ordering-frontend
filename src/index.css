@@ -203,6 +203,15 @@ h1 {
   color: #c77700;
 }
 
+.tag-open {
+  background: #e3f4e6;
+  color: #23753a;
+}
+.tag-closed {
+  background: #eee7e1;
+  color: var(--muted);
+}
+
 .perks {
   list-style: none; /* no bullet dots */
   padding: 0;
