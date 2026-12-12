@@ -22,11 +22,6 @@
   margin: 0 0 4px;
 }
 
-.tag-open {
-  background: #e3f4e6;
-  color: #23753a;
-}
-
 /* Grid of dish cards: as many 380px columns as fit (2 on a laptop, 1 on a phone) */
 .dish-grid {
   display: grid;

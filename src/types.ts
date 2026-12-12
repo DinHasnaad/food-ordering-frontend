@@ -30,5 +30,19 @@ export type RestaurantMenu = {
   cuisine: string;
   opening_hours: Record<string, string>; // e.g. { mon: "11:00-23:00", ... }
   delivery_fee: number;
+  is_open: boolean; // worked out by the backend in UK time
+  open_label: string; // e.g. "Open until 23:00" or "Closed, opens at 11:00"
   sections: MenuSection[];
+};
+
+// One restaurant in the Home page list (backend: RestaurantCard, GET /api/restaurants)
+export type RestaurantCard = {
+  id: number;
+  name: string;
+  cuisine: string;
+  description: string | null;
+  photo_url: string | null;
+  delivery_fee: number;
+  is_open: boolean;
+  open_label: string;
 };
