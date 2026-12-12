@@ -143,3 +143,20 @@ export async function authFetch(
     return { status: toApiStatus(0, ""), data: null };
   }
 }
+
+// SHARED FETCH HELPER for loading PUBLIC data with GET (no login needed),
+// e.g. a restaurant's menu. Same idea as postJson: gives back ApiStatus + the JSON.
+export async function getJson(
+  path: string,
+): Promise<{ status: ApiStatus; data: unknown }> {
+  try {
+    const response = await fetch(`${API_URL}${path}`); // fetch uses GET by default
+    const text = await response.text();
+    const status = toApiStatus(response.status, text); // e.g. 404 -> "Restaurant not found"
+    const data = status.state === "success" ? JSON.parse(text) : null;
+    return { status, data };
+  } catch {
+    // the backend is not running or not reachable
+    return { status: toApiStatus(0, ""), data: null };
+  }
+}

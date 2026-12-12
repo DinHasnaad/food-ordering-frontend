@@ -1,0 +1,92 @@
+// DishCard.tsx
+// One dish on the Menu page: picture, name, price, tags and the Add button.
+// It is a separate component so the Menu page stays short, and so we can
+// reuse the same card later (e.g. dishes on the Home page).
+
+import type { MenuItem } from "../types";
+
+// A placeholder emoji for each section, used when a dish has no photo yet
+// (photos come later, when owners upload them to S3).
+const PLACEHOLDER: Record<string, string> = {
+  Starters: "🍟",
+  Mains: "🌯",
+  Desserts: "🍪",
+  Drinks: "🥤",
+};
+
+// Turns a number into pounds, e.g. 5.5 -> "£5.50"
+function toPounds(price: number): string {
+  return `£${price.toFixed(2)}`;
+}
+
+// Props = the inputs this component receives from its parent (MenuPage)
+type DishCardProps = {
+  dish: MenuItem;
+};
+
+function DishCard({ dish }: DishCardProps) {
+  return (
+    // "sold-out" class greys the whole card out when the dish is unavailable
+    <div className={dish.is_available ? "dish-card" : "dish-card sold-out"}>
+      {/* Picture: the real photo if there is one, otherwise the emoji placeholder */}
+      <div className="dish-photo">
+        {dish.photo_url ? (
+          <img src={dish.photo_url} alt={dish.name} />
+        ) : (
+          <span>{PLACEHOLDER[dish.section] ?? "⚡"}</span>
+        )}
+      </div>
+
+      <div className="dish-body">
+        <div className="dish-top">
+          <h3>{dish.name}</h3>
+          <span className="dish-price">{toPounds(dish.price)}</span>
+        </div>
+
+        {/* && = only show the description if there is one */}
+        {dish.description && <p className="muted">{dish.description}</p>}
+
+        {/* The coloured tags, like the screenshot */}
+        <div className="dish-tags">
+          {/* Prep time: 0 minutes means it's ready to grab (crisps, cans) */}
+          <span className="tag tag-time">
+            ⚡{" "}
+            {dish.prep_minutes === 0 ? "Ready now" : `${dish.prep_minutes} min`}
+          </span>
+
+          {/* Diet badge: always one of the three */}
+          {dish.diet_type === "vegetarian" && (
+            <span className="tag tag-veg">🥕 Vegetarian</span>
+          )}
+          {dish.diet_type === "vegan" && (
+            <span className="tag tag-veg">🌱 Vegan</span>
+          )}
+          {dish.diet_type === "non_veg" && (
+            <span className="tag tag-plain">Non-veg</span>
+          )}
+
+          {/* Halal badge: meat-free dishes (not_applicable) show none */}
+          {dish.halal_status === "halal" && (
+            <span className="tag tag-halal">☪ Halal</span>
+          )}
+          {dish.halal_status === "non_halal" && (
+            <span className="tag tag-plain">Non-halal</span>
+          )}
+        </div>
+
+        <div className="dish-bottom">
+          {/* Sold out: show a message and switch the button off */}
+          {!dish.is_available && (
+            <span className="sold-out-text">Not available</span>
+          )}
+          {/* The cart comes in frontend #6; for now the button does nothing */}
+          <button className="btn-add" disabled={!dish.is_available}>
+            + Add
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default DishCard;
