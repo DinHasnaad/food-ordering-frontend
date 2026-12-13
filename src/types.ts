@@ -45,4 +45,5 @@ export type RestaurantCard = {
   delivery_fee: number;
   is_open: boolean;
   open_label: string;
+  distance_miles: number | null; // NEW (#17): miles from the customer, null if we don't know where they are
 };
