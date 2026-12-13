@@ -1,13 +1,17 @@
 // HomePage.tsx
 // The Home page: a short welcome, cuisine filter buttons, and every restaurant as a tile.
 // Loads GET /api/restaurants (no login needed). Open restaurants come first (backend #28).
-// Showing only restaurants near you (location / postcode) comes with #17.
+// NEW (#17): asks where to deliver (browser location or postcode), remembers it
+// in a cookie for 30 days, then shows only restaurants that deliver there, nearest first.
 
 import { useEffect, useState } from "react";
 import { getJson } from "../api";
 import type { ApiStatus } from "../api";
 import type { RestaurantCard } from "../types";
 import RestaurantTile from "../components/RestaurantTile";
+import LocationBar from "../components/LocationBar"; // NEW (#17)
+import { clearLocation, loadLocation, saveLocation } from "../location"; // NEW (#17)
+import type { DeliveryLocation } from "../location"; // NEW (#17)
 import "./HomePage.css"; // styles for the Home page and its tiles
 
 function HomePage() {
@@ -15,18 +19,44 @@ function HomePage() {
   const [restaurants, setRestaurants] = useState<RestaurantCard[]>([]);
   // Which cuisine button is pressed. "All" = no filter.
   const [cuisine, setCuisine] = useState("All");
+  // NEW (#17): where to deliver. Starts with what the cookie remembers (null = don't know yet).
+  // "() => loadLocation()" = read the cookie only once, when the page first opens.
+  const [location, setLocation] = useState<DeliveryLocation | null>(() =>
+    loadLocation(),
+  );
+  // NEW (#17): ask for the browser location straight away only on a FIRST visit (no cookie)
+  const [askOnOpen, setAskOnOpen] = useState(location === null);
 
-  // Load the restaurants once, when the page opens
+  // Load the restaurants when the page opens, and again whenever the location changes.
+  // With a location: only those that deliver there, nearest first (backend #17).
   useEffect(() => {
     async function load() {
-      const result = await getJson("/api/restaurants");
+      setStatus({ state: "loading" });
+      const path = location
+        ? `/api/restaurants?lat=${location.latitude}&lng=${location.longitude}`
+        : "/api/restaurants";
+      const result = await getJson(path);
       setStatus(result.status);
       if (result.status.state === "success") {
         setRestaurants(result.data as RestaurantCard[]);
       }
     }
     load();
-  }, []);
+  }, [location]); // [location] = run again when the location changes
+
+  // NEW (#17): the LocationBar found a location: remember it in the cookie and use it
+  function handleFound(found: DeliveryLocation) {
+    saveLocation(found);
+    setLocation(found);
+    setCuisine("All"); // the new list may not have the cuisine that was picked
+  }
+
+  // NEW (#17): "Change" pressed: forget the location and show the LocationBar again
+  function handleChange() {
+    clearLocation();
+    setLocation(null);
+    setAskOnOpen(false); // don't pop up the browser question again, let them choose
+  }
 
   // The filter buttons: "All" plus each cuisine once.
   // new Set(...) removes duplicates; [...] turns it back into a normal array.
@@ -56,6 +86,18 @@ function HomePage() {
         </p>
       </section>
 
+      {/* NEW (#17): no location yet -> ask for one. Otherwise one short line with "Change". */}
+      {location === null ? (
+        <LocationBar onFound={handleFound} askOnOpen={askOnOpen} />
+      ) : (
+        <p className="delivering-to">
+          📍 Delivering to <strong>{location.label}</strong>{" "}
+          <button type="button" className="link-button" onClick={handleChange}>
+            Change
+          </button>
+        </p>
+      )}
+
       {/* Cuisine filter buttons. The pressed one gets the "active" class (dark). */}
       <div className="cuisine-filters">
         {cuisines.map((name) => (
@@ -70,7 +112,7 @@ function HomePage() {
       </div>
 
       <div className="home-heading">
-        <h2>Restaurants</h2>
+        <h2>{location ? "Restaurants near you" : "Restaurants"}</h2>
         <span className="muted">{openCount} open now</span>
       </div>
 
@@ -82,7 +124,12 @@ function HomePage() {
         <p className="form-message error">{status.message}</p>
       )}
       {status.state === "success" && shown.length === 0 && (
-        <p className="muted">No restaurants found.</p>
+        <p className="muted">
+          {/* NEW (#17): a friendlier message when nobody delivers to this location */}
+          {location
+            ? `No restaurants deliver to ${location.label} yet. Try another postcode.`
+            : "No restaurants found."}
+        </p>
       )}
 
       <div className="restaurant-grid">

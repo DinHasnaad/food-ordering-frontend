@@ -48,6 +48,9 @@ function RestaurantTile({ restaurant }: RestaurantTileProps) {
           {restaurant.open_label}
         </span>
         <span className="muted">
+          {/* NEW (#17): distance first, only when we know where the customer is */}
+          {restaurant.distance_miles !== null &&
+            `${restaurant.distance_miles} miles · `}
           Delivery £{restaurant.delivery_fee.toFixed(2)}
         </span>
       </div>

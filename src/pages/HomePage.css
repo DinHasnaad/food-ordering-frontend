@@ -130,3 +130,52 @@
     font-size: 44px;
   }
 }
+
+/* ---------- Location (#17) ---------- */
+/* "Where should we deliver?" box */
+.location-bar {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px 24px;
+  margin-top: 16px;
+}
+
+.location-bar h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+}
+
+/* Postcode box and Find button side by side; the box takes the spare width */
+.location-row {
+  display: flex;
+  gap: 10px;
+}
+
+.location-row .input {
+  flex: 1;
+  min-width: 0; /* lets the box shrink on small phones instead of pushing the button out */
+}
+
+/* The shared .btn-primary is full width (for the forms); here it sits next to the box */
+.location-row .btn-primary {
+  width: auto;
+  margin-top: 0;
+  padding: 0 24px;
+}
+
+.location-bar .link-button {
+  margin-top: 8px;
+  padding: 0;
+  font-weight: 700;
+}
+
+/* "📍 Delivering to NW1 8AH  Change" line */
+.delivering-to {
+  margin: 16px 0 0;
+}
+
+.delivering-to .link-button {
+  text-decoration: underline;
+  font-weight: 700;
+}
