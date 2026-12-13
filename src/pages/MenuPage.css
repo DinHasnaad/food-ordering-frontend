@@ -151,3 +151,36 @@
     font-size: 36px;
   }
 }
+
+/* ---------- Opening hours on the Menu page (#28) ---------- */
+/* The <details> box under the open/closed badge */
+.opening-hours {
+  margin-top: 12px;
+}
+
+/* "Opening hours" text you click to open or close the list */
+.opening-hours summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* The list of days: no bullet points, not too wide */
+.opening-hours ul {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  max-width: 280px;
+}
+
+/* Each row: day name on the left, hours on the right */
+.opening-hours li {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 0;
+}
+
+/* Today's row in bold so it stands out */
+.opening-hours li.today {
+  font-weight: 800;
+}

@@ -2,6 +2,8 @@
 // One restaurant's menu, e.g. /restaurants/1
 // Loads GET /api/restaurants/{id}/menu (no login needed) and shows
 // the restaurant at the top, then each section with its dish cards.
+// #28: the header also shows the weekly opening hours, and when the
+// restaurant is closed every Add button is switched off ("Closed right now").
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -9,6 +11,7 @@ import { getJson } from "../api";
 import type { ApiStatus } from "../api";
 import type { RestaurantMenu } from "../types";
 import DishCard from "../components/DishCard";
+import OpeningHours from "../components/OpeningHours"; // NEW (#28): the weekly hours list
 
 import "./MenuPage.css"; // styles for the Menu page and its dish cards
 
@@ -69,6 +72,8 @@ function MenuPage() {
         <span className={menu.is_open ? "tag tag-open" : "tag tag-closed"}>
           🕒 {menu.open_label}
         </span>
+        {/* NEW (#28): click "Opening hours" to see every day of the week */}
+        <OpeningHours hours={menu.opening_hours} />
       </section>
 
       {/* One block per section: heading, then a grid of dish cards */}
@@ -78,7 +83,12 @@ function MenuPage() {
           <h2>{section.section}</h2>
           <div className="dish-grid">
             {section.items.map((dish) => (
-              <DishCard key={dish.id} dish={dish} />
+              // NEW (#28): restaurantOpen tells each card if it can be added right now
+              <DishCard
+                key={dish.id}
+                dish={dish}
+                restaurantOpen={menu.is_open}
+              />
             ))}
           </div>
         </section>
