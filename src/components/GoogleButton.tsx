@@ -10,7 +10,7 @@
 // 5. Save our token in AuthContext and go Home
 
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { postJson } from "../api";
 import type { ApiStatus } from "../api";
 import { useAuth } from "../context/AuthContext";
@@ -45,6 +45,8 @@ function GoogleButton() {
   const [status, setStatus] = useState<ApiStatus>({ state: "idle" });
   const navigate = useNavigate();
   const { logIn } = useAuth();
+  // The page to go back to after logging in (set by RequireLogin), otherwise Home
+  const goBackTo: string = useLocation().state?.from ?? "/";
 
   useEffect(() => {
     // Runs when the customer has finished in Google's popup
@@ -63,7 +65,7 @@ function GoogleButton() {
       if (result.status.state === "success") {
         const reply = result.data as LoginReply;
         logIn(reply.access_token, reply.refresh_token); // save OUR tokens for the whole app
-        navigate("/");
+        navigate(goBackTo);
       }
     }
 
@@ -94,7 +96,7 @@ function GoogleButton() {
     } else {
       existing.addEventListener("load", setUpGoogle); // still loading: wait for it
     }
-  }, [logIn, navigate]);
+  }, [logIn, navigate, goBackTo]);
 
   // On click: open Google's popup (only if the script is ready)
   function handleClick() {

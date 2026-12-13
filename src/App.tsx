@@ -8,6 +8,7 @@ import MenuPage from "./pages/MenuPage";
 import SignUpPage from "./pages/SignUpPage";
 import LogInPage from "./pages/LogInPage";
 import ProfilePage from "./pages/ProfilePage";
+import RequireLogin from "./components/RequireLogin";
 
 function App() {
   return (
@@ -23,7 +24,15 @@ function App() {
         <Route path="/restaurants/:id" element={<MenuPage />} />
         <Route path="/signup" element={<SignUpPage />} />
         <Route path="/login" element={<LogInPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
+        {/* RequireLogin: guests who open /profile are sent to Log in first */}
+        <Route
+          path="/profile"
+          element={
+            <RequireLogin>
+              <ProfilePage />
+            </RequireLogin>
+          }
+        />
       </Routes>
     </BrowserRouter>
   );

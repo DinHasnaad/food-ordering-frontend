@@ -26,6 +26,8 @@ function LogInPage() {
   // the Sign up page sends { message: 'Account created...' } along with it.
   const location = useLocation();
   const successMessage: string | undefined = location.state?.message;
+  // If RequireLogin sent us here, "from" is the page they wanted (e.g. /profile)
+  const goBackTo: string = location.state?.from ?? "/";
 
   // The SAME shared hook as Sign up
   const { formRef, status } = useHtmxForm({
@@ -41,11 +43,11 @@ function LogInPage() {
       setEmptyError("");
       return true;
     },
-    // CALLBACK when the backend says OK: save the token, go Home
+    // CALLBACK when the backend says OK: save the tokens, go back to the page they wanted (or Home)
     onSuccess: (data) => {
       const reply = data as LoginReply;
       logIn(reply.access_token, reply.refresh_token); // save BOTH tokens
-      navigate("/");
+      navigate(goBackTo);
     },
   });
 
