@@ -22,9 +22,13 @@ function toPounds(price: number): string {
 // Props = the inputs this component receives from its parent (MenuPage)
 type DishCardProps = {
   dish: MenuItem;
+  restaurantOpen: boolean; // NEW (#28): false = restaurant closed, so nothing can be added
 };
 
-function DishCard({ dish }: DishCardProps) {
+function DishCard({ dish, restaurantOpen }: DishCardProps) {
+  // NEW (#28): the dish can be added only if it is available AND the restaurant is open
+  const canAdd = dish.is_available && restaurantOpen;
+
   return (
     // "sold-out" class greys the whole card out when the dish is unavailable
     <div className={dish.is_available ? "dish-card" : "dish-card sold-out"}>
@@ -79,8 +83,12 @@ function DishCard({ dish }: DishCardProps) {
           {!dish.is_available && (
             <span className="sold-out-text">Not available</span>
           )}
+          {/* NEW (#28): dish is available but the restaurant is closed */}
+          {dish.is_available && !restaurantOpen && (
+            <span className="sold-out-text">Closed right now</span>
+          )}
           {/* The cart comes in frontend #6; for now the button does nothing */}
-          <button className="btn-add" disabled={!dish.is_available}>
+          <button className="btn-add" disabled={!canAdd}>
             + Add
           </button>
         </div>
