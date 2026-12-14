@@ -3,6 +3,7 @@
 // It is a separate component so the Menu page stays short, and so we can
 // reuse the same card later (e.g. dishes on the Home page).
 
+import { useState } from "react"; // NEW (#3): remembers which size is picked
 import type { MenuItem } from "../types";
 
 // A placeholder emoji for each section, used when a dish has no photo yet
@@ -29,6 +30,12 @@ function DishCard({ dish, restaurantOpen }: DishCardProps) {
   // NEW (#28): the dish can be added only if it is available AND the restaurant is open
   const canAdd = dish.is_available && restaurantOpen;
 
+  // NEW (#3): which size is picked, by its position in dish.sizes (0 = the first, smallest)
+  const [sizeIndex, setSizeIndex] = useState(0);
+  // The price to show: the picked size's price, or the normal price if there are no sizes
+  const shownPrice =
+    dish.sizes.length > 0 ? dish.sizes[sizeIndex].price : dish.price;
+
   return (
     // "sold-out" class greys the whole card out when the dish is unavailable
     <div className={dish.is_available ? "dish-card" : "dish-card sold-out"}>
@@ -44,11 +51,28 @@ function DishCard({ dish, restaurantOpen }: DishCardProps) {
       <div className="dish-body">
         <div className="dish-top">
           <h3>{dish.name}</h3>
-          <span className="dish-price">{toPounds(dish.price)}</span>
+          <span className="dish-price">{toPounds(shownPrice)}</span>
         </div>
 
         {/* && = only show the description if there is one */}
         {dish.description && <p className="muted">{dish.description}</p>}
+
+        {/* NEW (#3): size picker, only for dishes with sizes.
+            Pressing a size changes the price above. (The cart, #6, will use sizeIndex.) */}
+        {dish.sizes.length > 0 && (
+          <div className="size-picker">
+            {dish.sizes.map((size, index) => (
+              <button
+                key={size.id}
+                type="button"
+                className={index === sizeIndex ? "size active" : "size"}
+                onClick={() => setSizeIndex(index)}
+              >
+                {size.name}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* The coloured tags, like the screenshot */}
         <div className="dish-tags">
@@ -77,6 +101,14 @@ function DishCard({ dish, restaurantOpen }: DishCardProps) {
             <span className="tag tag-plain">Non-halal</span>
           )}
         </div>
+
+        {/* NEW (#3): allergens, only if the dish has any, e.g. "Contains: milk, eggs".
+            map takes each allergen's name; join(", ") puts commas between them. */}
+        {dish.allergens.length > 0 && (
+          <p className="allergens">
+            Contains: {dish.allergens.map((a) => a.name).join(", ")}
+          </p>
+        )}
 
         <div className="dish-bottom">
           {/* Sold out: show a message and switch the button off */}

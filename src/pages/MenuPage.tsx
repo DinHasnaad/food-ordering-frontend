@@ -68,6 +68,10 @@ function MenuPage() {
         <p className="muted">
           {menu.cuisine} · Delivery £{menu.delivery_fee.toFixed(2)}
         </p>
+        {/* NEW (#3): where the restaurant is */}
+        <p className="muted">
+          📍 {menu.address_line}, {menu.postcode}
+        </p>
         {/* Green when open, grey when closed (worked out by the backend, #28) */}
         <span className={menu.is_open ? "tag tag-open" : "tag tag-closed"}>
           🕒 {menu.open_label}
