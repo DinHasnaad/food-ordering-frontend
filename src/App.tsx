@@ -9,6 +9,7 @@ import SignUpPage from "./pages/SignUpPage";
 import LogInPage from "./pages/LogInPage";
 import ProfilePage from "./pages/ProfilePage";
 import RequireLogin from "./components/RequireLogin";
+import CartPage from "./pages/CartPage"; // NEW (#6)
 
 function App() {
   return (
@@ -30,6 +31,15 @@ function App() {
           element={
             <RequireLogin>
               <ProfilePage />
+            </RequireLogin>
+          }
+        />
+        {/* NEW (#6): the cart, logged-in customers only */}
+        <Route
+          path="/cart"
+          element={
+            <RequireLogin>
+              <CartPage />
             </RequireLogin>
           }
         />

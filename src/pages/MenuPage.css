@@ -215,3 +215,11 @@
   font-size: 13px;
   color: var(--muted);
 }
+
+/* ---------- Add to cart (#6) ---------- */
+/* Small red message next to the Add button, e.g. "Please choose a size" */
+.add-error {
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 700;
+}

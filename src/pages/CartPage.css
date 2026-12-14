@@ -1,0 +1,186 @@
+/* ---------- Cart page (frontend #6, screenshot 04) ---------- */
+
+/* Two columns on a laptop: dishes on the left, summary (360px) on the right */
+.cart-page {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 24px;
+  align-items: start;
+}
+
+/* "Your cart · Wrap Rapid" on the left, "One restaurant per order" on the right */
+.cart-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.cart-heading h1 {
+  margin: 0 0 12px;
+}
+
+/* White card holding all the lines */
+.cart-lines {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 8px 20px;
+}
+
+/* One line: photo | name | - 1 + | £ total */
+.cart-line {
+  display: grid;
+  grid-template-columns: 64px 1fr auto 80px;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cart-line:last-child {
+  border-bottom: none; /* no line under the last dish */
+}
+
+.cart-photo {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  background: var(--red-light);
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  overflow: hidden;
+}
+
+.cart-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cart-name h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.cart-name p {
+  margin: 2px 0;
+}
+
+/* The - 1 + box */
+.qty {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.qty button {
+  background: var(--red-light);
+  color: var(--red);
+  border: none;
+  width: 34px;
+  height: 34px;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.qty button:disabled {
+  color: #b9aca3;
+  cursor: not-allowed;
+}
+
+.qty span {
+  width: 36px;
+  text-align: center;
+  font-weight: 800;
+}
+
+.line-total {
+  text-align: right;
+  font-size: 17px;
+}
+
+/* Right-hand Order summary card */
+.cart-summary {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cart-summary h2 {
+  margin: 0;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 18px;
+}
+
+.cart-summary p {
+  margin: 0;
+}
+
+/* Big red button (also used on the empty cart) */
+.btn-checkout {
+  display: block;
+  background: var(--red);
+  color: white;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 800;
+  padding: 14px;
+  border-radius: 12px;
+  margin-top: 8px;
+}
+
+.keep-browsing {
+  text-align: center;
+  color: var(--muted);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Empty cart: centred, not too wide */
+.cart-empty {
+  max-width: 420px;
+  text-align: center;
+}
+
+/* Phones: one column (summary goes under the dishes), smaller lines */
+@media (max-width: 800px) {
+  .cart-page {
+    grid-template-columns: 1fr;
+  }
+  .cart-heading {
+    flex-direction: column;
+    gap: 0;
+  }
+  .cart-line {
+    grid-template-columns: 48px 1fr auto;
+    gap: 10px;
+  }
+  .cart-photo {
+    width: 48px;
+    height: 48px;
+    font-size: 22px;
+  }
+  /* Line total moves under the - 1 + box */
+  .line-total {
+    grid-column: 3;
+  }
+}
+
+/* "Remove" link lined up with the dish name */
+.cart-name .link-button {
+  padding: 0;
+}

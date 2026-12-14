@@ -4,14 +4,16 @@
 // Link = React Router's version of <a>. It changes page WITHOUT reloading the whole site.
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext"; // NEW (#6)
 
 function Navbar() {
   // Who is logged in comes from AuthContext (shared by the whole app)
   const { isLoggedIn, logOut } = useAuth();
   const navigate = useNavigate();
 
-  // Placeholder for now: in story #6 (cart) the count comes from CartContext
-  const cartCount = 0;
+  // NEW (#6): the number of items comes from CartContext (0 when logged out)
+  const { cart } = useCart();
+  const cartCount = cart?.item_count ?? 0; // ?. and ?? = "if cart is null, use 0"
 
   // Log out: forget the token, then go to Home
   async function handleLogOut() {
@@ -54,9 +56,10 @@ function Navbar() {
         )}
 
         {/* Red Cart button with the number of items in a small bubble */}
-        <span className="button cart">
+        {/* NEW (#6): now a Link to the Cart page */}
+        <Link to="/cart" className="button cart">
           🛒 Cart <span className="cart-count">{cartCount}</span>
-        </span>
+        </Link>
       </div>
     </nav>
   );
