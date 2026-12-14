@@ -3,6 +3,18 @@
 // They match the backend's Pydantic schemas in app/schemas/restaurant.py,
 // so TypeScript warns us if we use a field name that doesn't exist.
 
+// NEW (#3): one size of a dish (backend: SizeOut), e.g. { id: 3, name: "Large", price: 4.99 }
+export type SizeOption = {
+  id: number; // the cart will send this later (#6)
+  name: string;
+  price: number;
+};
+
+// NEW (#3): one allergen of a dish (backend: AllergenOut), e.g. { name: "milk" }
+export type Allergen = {
+  name: string;
+};
+
 // One dish (backend: MenuItemOut)
 export type MenuItem = {
   id: number;
@@ -15,6 +27,8 @@ export type MenuItem = {
   halal_status: "halal" | "non_halal" | "not_applicable";
   prep_minutes: number; // 0 = ready now (crisps, cans)
   is_available: boolean; // false = sold out
+  sizes: SizeOption[]; // NEW (#3): [] = one size only, so "price" is the price
+  allergens: Allergen[]; // NEW (#3): e.g. [{ name: "milk" }]; [] = none
 };
 
 // One heading with its dishes (backend: MenuSection)
@@ -28,6 +42,8 @@ export type RestaurantMenu = {
   id: number;
   name: string;
   cuisine: string;
+  address_line: string; // NEW (#3): e.g. "12 Camden High Street"
+  postcode: string; // NEW (#3)
   opening_hours: Record<string, string>; // e.g. { mon: "11:00-23:00", ... }
   delivery_fee: number;
   is_open: boolean; // worked out by the backend in UK time

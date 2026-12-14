@@ -184,3 +184,34 @@
 .opening-hours li.today {
   font-weight: 800;
 }
+
+/* ---------- Sizes and allergens (#3) ---------- */
+/* Row of size buttons, e.g. Small / Medium / Large */
+.size-picker {
+  display: flex;
+  gap: 6px;
+}
+
+.size {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 999px; /* rounded "pill" */
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* The picked size: dark, like the cuisine filter */
+.size.active {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+
+/* "Contains: milk, eggs" in small text */
+.allergens {
+  font-size: 13px;
+  color: var(--muted);
+}
