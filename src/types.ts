@@ -63,3 +63,25 @@ export type RestaurantCard = {
   open_label: string;
   distance_miles: number | null; // NEW (#17): miles from the customer, null if we don't know where they are
 };
+
+// NEW (#6): one line in the cart (backend: CartLineOut)
+export type CartLine = {
+  id: number; // the cart line's id (used to change or remove it)
+  menu_item_id: number;
+  name: string;
+  size_id: number | null;
+  size_name: string | null; // e.g. "Large"; null if the dish has one size
+  photo_url: string | null;
+  unit_price: number; // price of ONE
+  quantity: number;
+  line_total: number; // unit_price x quantity
+};
+
+// NEW (#6): the whole cart (backend: CartOut, GET /api/cart)
+export type Cart = {
+  restaurant_id: number | null; // null = empty cart
+  restaurant_name: string | null;
+  lines: CartLine[];
+  item_count: number; // for the red bubble on the Cart button
+  total: number;
+};

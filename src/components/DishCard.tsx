@@ -4,7 +4,10 @@
 // reuse the same card later (e.g. dishes on the Home page).
 
 import { useState } from "react"; // NEW (#3): remembers which size is picked
+import { useLocation, useNavigate } from "react-router-dom"; // NEW (#6)
 import type { MenuItem } from "../types";
+import { useAuth } from "../context/AuthContext"; // NEW (#6)
+import { savePendingAdd, useCart } from "../context/CartContext"; // NEW (#6)
 
 // A placeholder emoji for each section, used when a dish has no photo yet
 // (photos come later, when owners upload them to S3).
@@ -35,6 +38,52 @@ function DishCard({ dish, restaurantOpen }: DishCardProps) {
   // The price to show: the picked size's price, or the normal price if there are no sizes
   const shownPrice =
     dish.sizes.length > 0 ? dish.sizes[sizeIndex].price : dish.price;
+
+  // NEW (#6): everything the Add button needs
+  const { isLoggedIn } = useAuth();
+  const { addItem, emptyCart } = useCart();
+  const navigate = useNavigate();
+  const location = useLocation(); // this menu's address, to come back to after logging in
+  const [added, setAdded] = useState(false); // true for a moment after a good Add
+  const [addError, setAddError] = useState(""); // e.g. "Please choose a size"
+
+  // NEW (#6): what happens when + Add is pressed
+  async function handleAdd() {
+    // The picked size's id, or null for a dish with one size
+    const sizeId = dish.sizes.length > 0 ? dish.sizes[sizeIndex].id : null;
+
+    // Guest: remember the dish, then go to Log in. After logging in they come back
+    // to this menu, and CartContext adds the dish for them.
+    if (!isLoggedIn) {
+      savePendingAdd(dish.id, sizeId);
+      navigate("/login", { state: { from: location.pathname } });
+      return;
+    }
+
+    setAddError("");
+    let status = await addItem(dish.id, sizeId);
+
+    // 409: the cart has food from another restaurant. The backend's message is the question
+    // "Your cart has food from Wrap Rapid. Start a new cart?"
+    // window.confirm shows it with OK / Cancel and gives back true (OK) or false (Cancel).
+    if (
+      status.state === "failure" &&
+      status.message.startsWith("Your cart has food from")
+    ) {
+      if (!window.confirm(status.message)) {
+        return; // Cancel: leave the cart as it is
+      }
+      await emptyCart(); // OK: empty the cart, then add the new dish
+      status = await addItem(dish.id, sizeId);
+    }
+
+    if (status.state === "success") {
+      setAdded(true);
+      setTimeout(() => setAdded(false), 1500); // show "✓ Added" for 1.5 seconds
+    } else if (status.state === "failure") {
+      setAddError(status.message); // e.g. "Sorry, this dish is sold out"
+    }
+  }
 
   return (
     // "sold-out" class greys the whole card out when the dish is unavailable
@@ -119,9 +168,11 @@ function DishCard({ dish, restaurantOpen }: DishCardProps) {
           {dish.is_available && !restaurantOpen && (
             <span className="sold-out-text">Closed right now</span>
           )}
-          {/* The cart comes in frontend #6; for now the button does nothing */}
-          <button className="btn-add" disabled={!canAdd}>
-            + Add
+          {/* NEW (#6): any problem from the backend, e.g. "Please choose a size" */}
+          {addError && <span className="add-error">{addError}</span>}
+          {/* NEW (#6): the button now adds to the cart */}
+          <button className="btn-add" disabled={!canAdd} onClick={handleAdd}>
+            {added ? "✓ Added" : "+ Add"}
           </button>
         </div>
       </div>
