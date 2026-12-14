@@ -30,7 +30,7 @@ function findErrors(form: HTMLFormElement): FormErrors {
 
   const found: FormErrors = {};
   if (fullName.trim().length < 2) {
-    found.fullName = "Please enter your full name";
+    found.fullName = "Please enter your name";
   }
   if (!/^\S+@\S+\.\S+$/.test(email)) {
     found.email = "Please enter a valid email";
@@ -113,7 +113,7 @@ function SignUpPage() {
           hx-swap="none"
           hx-params="not confirm"
         >
-          <label htmlFor="fullName">Full name</label>
+          <label htmlFor="fullName">Name</label>
           <input id="fullName" className="input" name="full_name" />
           {errors.fullName && <p className="field-error">{errors.fullName}</p>}
 

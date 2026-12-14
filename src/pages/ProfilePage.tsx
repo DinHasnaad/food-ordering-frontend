@@ -35,7 +35,7 @@ function findErrors(data: FormData): FormErrors {
   const fullName = String(data.get("full_name")).trim();
   const phone = String(data.get("phone")).trim();
   if (fullName.length < 2 || fullName.length > 100) {
-    found.fullName = "Please enter your full name (2 to 100 characters)";
+    found.fullName = "Please enter your name (2 to 100 characters)";
   }
   if (phone !== "" && !/^07\d{9}$/.test(phone)) {
     found.phone = "UK mobile: 11 digits starting 07";
@@ -118,7 +118,7 @@ function ProfilePage() {
   return (
     <main className="page">
       <section className="profile-card">
-        <h1>My profile</h1>
+        <h1>Profile</h1>
 
         {/* key={profile.email + profile.postcode}: after Save, React redraws the form
             with the saved values. defaultValue = the starting text in each box. */}
@@ -133,7 +133,7 @@ function ProfilePage() {
           </label>
 
           <label>
-            Full name
+            Name
             <input
               className="input"
               name="full_name"
