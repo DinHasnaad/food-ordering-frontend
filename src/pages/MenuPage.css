@@ -223,3 +223,18 @@
   font-size: 13px;
   font-weight: 700;
 }
+
+/* ---------- Diet and halal filters (#37) ---------- */
+/* The two rows of filter buttons under the restaurant card */
+.menu-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px; /* 8px between rows, 24px between the two groups */
+  margin: 16px 0 4px;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
