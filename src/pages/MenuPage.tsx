@@ -15,25 +15,46 @@ import OpeningHours from "../components/OpeningHours"; // NEW (#28): the weekly 
 
 import "./MenuPage.css"; // styles for the Menu page and its dish cards
 
+// NEW (#37): the filter buttons. "value" is what the backend expects, "" = All (no filter).
+const DIET_FILTERS = [
+  { label: "All", value: "" },
+  { label: "🥕 Vegetarian", value: "vegetarian" },
+  { label: "🌱 Vegan", value: "vegan" },
+  { label: "Non-veg", value: "non_veg" },
+];
+const HALAL_FILTERS = [
+  { label: "All", value: "" },
+  { label: "☪ Halal", value: "halal" },
+  { label: "Non-halal", value: "non_halal" },
+];
+
 function MenuPage() {
   // useParams reads the :id part of the address, e.g. "1" from /restaurants/1
   const { id } = useParams();
 
   const [status, setStatus] = useState<ApiStatus>({ state: "loading" });
   const [menu, setMenu] = useState<RestaurantMenu | null>(null);
+  // NEW (#37): which filter buttons are pressed ("" = All)
+  const [diet, setDiet] = useState("");
+  const [halal, setHalal] = useState("");
 
-  // Load the menu when the page opens, and again if the id in the address changes
+  // Load the menu when the page opens, and again if the id or a filter changes.
+  // NEW (#37): the filters go to the backend, e.g. ?diet=non_veg&halal=halal
+  // (no setStatus "loading" here any more, so the page doesn't flash while a filter loads)
   useEffect(() => {
     async function load() {
-      setStatus({ state: "loading" });
-      const result = await getJson(`/api/restaurants/${id}/menu`);
+      // URLSearchParams builds the "?diet=...&halal=..." part for us. Empty filters are left out.
+      const params = new URLSearchParams();
+      if (diet !== "") params.set("diet", diet);
+      if (halal !== "") params.set("halal", halal);
+      const result = await getJson(`/api/restaurants/${id}/menu?${params}`);
       setStatus(result.status);
       if (result.status.state === "success") {
         setMenu(result.data as RestaurantMenu);
       }
     }
     load();
-  }, [id]); // [id] = run again when id changes
+  }, [id, diet, halal]); // run again when the id or a filter changes
 
   // While loading, or if it failed (e.g. 404 "Restaurant not found"), show only a message
   if (status.state === "loading") {
@@ -79,6 +100,37 @@ function MenuPage() {
         {/* NEW (#28): click "Opening hours" to see every day of the week */}
         <OpeningHours hours={menu.opening_hours} />
       </section>
+
+      {/* NEW (#37): two rows of filter buttons. They work together, e.g. Non-veg + Halal. */}
+      <div className="menu-filters">
+        <div className="filter-row">
+          {DIET_FILTERS.map((filter) => (
+            <button
+              key={filter.value}
+              className={filter.value === diet ? "chip active" : "chip"}
+              onClick={() => setDiet(filter.value)}
+            >
+              {filter.label}
+            </button>
+          ))}
+        </div>
+        <div className="filter-row">
+          {HALAL_FILTERS.map((filter) => (
+            <button
+              key={filter.value}
+              className={filter.value === halal ? "chip active" : "chip"}
+              onClick={() => setHalal(filter.value)}
+            >
+              {filter.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* NEW (#37): nothing left after filtering */}
+      {menu.sections.length === 0 && (
+        <p className="muted">No dishes match this filter.</p>
+      )}
 
       {/* One block per section: heading, then a grid of dish cards */}
       {menu.sections.map((section) => (
