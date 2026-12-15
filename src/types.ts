@@ -85,3 +85,34 @@ export type Cart = {
   item_count: number; // for the red bubble on the Cart button
   total: number;
 };
+
+// NEW (#7): the price breakup (backend: PriceBreakup)
+export type PriceBreakup = {
+  items_subtotal: number;
+  service_fee_percent: number; // e.g. 5
+  service_fee: number;
+  delivery_fee: number;
+  surcharge: number; // 0 when switched off
+  surcharge_label: string | null; // e.g. "Rain surcharge"; null when switched off
+  total: number;
+};
+
+// NEW (#7): GET /api/checkout (backend: CheckoutQuote)
+export type CheckoutQuote = {
+  cart: Cart;
+  breakup: PriceBreakup;
+  // From the customer's profile; null if not filled in yet
+  address_line: string | null;
+  city: string | null;
+  postcode: string | null;
+  phone: string | null;
+};
+
+// NEW (#7): a placed order (backend: OrderOut), only the parts we use for now
+export type PlacedOrder = {
+  id: number;
+  order_number: string; // e.g. "ST-10482"
+  status: string; // "pending" until paid
+  restaurant_name: string;
+  breakup: PriceBreakup;
+};

@@ -1,0 +1,133 @@
+/* ---------- Checkout page (frontend #7) ---------- */
+
+/* Two columns on a laptop: form on the left, order summary (380px) on the right */
+.checkout-page {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 24px;
+  align-items: start;
+}
+
+.checkout-left {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* White rounded card (used for each section) */
+.checkout-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px 24px;
+}
+
+.checkout-card h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+/* Heading on the left, small text on the right */
+.checkout-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+/* Address boxes: 2 columns, the right one twice as wide (postcode | street, town | mobile) */
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 12px 16px;
+}
+
+.checkout-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.small {
+  font-size: 13px;
+}
+
+.center {
+  text-align: center;
+}
+
+/* Yellow "TEST MODE" pill */
+.test-mode {
+  background: #fff3d6;
+  color: #9a6400;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+/* Yellow "Card payment only" note */
+.no-cash {
+  background: #fff3d6;
+  color: #7a4f00;
+  font-weight: 700;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 0;
+}
+
+/* Right-hand summary */
+.checkout-summary h3 {
+  margin: 16px 0 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.summary-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.summary-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 24px;
+  font-weight: 800;
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 12px;
+}
+
+/* Big red Place order / Pay button */
+.btn-pay {
+  width: 100%;
+  margin-top: 14px;
+  background: var(--red);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 14px;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-pay:disabled {
+  background: #b9aca3;
+  cursor: not-allowed;
+}
+
+/* Phones: one column, summary under the form, address boxes one per row */
+@media (max-width: 800px) {
+  .checkout-page {
+    grid-template-columns: 1fr;
+  }
+  .checkout-grid {
+    grid-template-columns: 1fr;
+  }
+}
