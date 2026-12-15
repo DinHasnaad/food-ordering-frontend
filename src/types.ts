@@ -112,7 +112,10 @@ export type CheckoutQuote = {
 export type PlacedOrder = {
   id: number;
   order_number: string; // e.g. "ST-10482"
-  status: string; // "pending" until paid
+  status: string; // "pending" until paid, then "paid"
   restaurant_name: string;
   breakup: PriceBreakup;
+  // NEW (#41 part 2): lets Stripe's card box pay THIS order.
+  // Only POST /api/orders sends it (confirm-payment does not), so it is optional here.
+  client_secret?: string;
 };
