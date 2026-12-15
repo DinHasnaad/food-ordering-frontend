@@ -10,6 +10,7 @@ import LogInPage from "./pages/LogInPage";
 import ProfilePage from "./pages/ProfilePage";
 import RequireLogin from "./components/RequireLogin";
 import CartPage from "./pages/CartPage"; // NEW (#6)
+import CheckoutPage from "./pages/CheckoutPage"; // NEW (#7)
 
 function App() {
   return (
@@ -40,6 +41,15 @@ function App() {
           element={
             <RequireLogin>
               <CartPage />
+            </RequireLogin>
+          }
+        />
+        {/* NEW (#7): checkout, logged-in customers only */}
+        <Route
+          path="/checkout"
+          element={
+            <RequireLogin>
+              <CheckoutPage />
             </RequireLogin>
           }
         />
