@@ -39,6 +39,7 @@ function Navbar() {
         {/* Ternary: show different links depending on whether someone is logged in */}
         {isLoggedIn ? (
           <>
+            <Link to="/orders">My orders</Link> {/* NEW (#33) */}
             <Link to="/profile">Profile</Link>
             <button className="link-button" onClick={handleLogOut}>
               Log out

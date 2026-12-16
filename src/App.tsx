@@ -11,6 +11,8 @@ import ProfilePage from "./pages/ProfilePage";
 import RequireLogin from "./components/RequireLogin";
 import CartPage from "./pages/CartPage"; // NEW (#6)
 import CheckoutPage from "./pages/CheckoutPage"; // NEW (#7)
+import MyOrdersPage from "./pages/MyOrdersPage"; // NEW (#33)
+import OrderPage from "./pages/OrderPage"; // NEW (#33, #54)
 
 function App() {
   return (
@@ -50,6 +52,24 @@ function App() {
           element={
             <RequireLogin>
               <CheckoutPage />
+            </RequireLogin>
+          }
+        />
+        {/* NEW (#33): my orders, logged-in customers only */}
+        <Route
+          path="/orders"
+          element={
+            <RequireLogin>
+              <MyOrdersPage />
+            </RequireLogin>
+          }
+        />
+        {/* NEW (#33, #54): one order with the live countdown, e.g. /orders/12 */}
+        <Route
+          path="/orders/:id"
+          element={
+            <RequireLogin>
+              <OrderPage />
             </RequireLogin>
           }
         />

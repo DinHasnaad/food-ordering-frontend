@@ -9,11 +9,12 @@
 //    ready for EXACTLY the order total. We get back a client secret.
 // 3. stripe.confirmPayment: the card goes STRAIGHT to Stripe (never to our backend).
 // 4. POST /api/orders/{id}/confirm-payment: the backend ASKS STRIPE whether it was paid.
-//    Paid -> green "Order confirmed", cart emptied. Not paid -> red message, try again.
+//    Paid -> cart emptied, go to the order's page (green "Order confirmed" + countdown).
+//    Not paid -> red message, try again.
 
 import { useState } from "react";
 import type { SubmitEvent } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   PaymentElement,
   useElements,
@@ -55,13 +56,13 @@ function CheckoutForm({ quote }: { quote: CheckoutQuote }) {
   const stripe = useStripe(); // null until Stripe.js has loaded
   const elements = useElements(); // the card box (and any other Stripe parts)
   const { emptyCart } = useCart();
+  const navigate = useNavigate(); // NEW (#33): to go to the order page after paying
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [payStatus, setPayStatus] = useState<ApiStatus>({ state: "idle" });
   // The order saved by POST /api/orders. Kept, so "try again" after a declined
   // card pays the SAME order instead of making a new one.
   const [order, setOrder] = useState<PlacedOrder | null>(null);
-  const [paid, setPaid] = useState(false);
 
   const { cart, breakup } = quote; // shorter names for the parts we use a lot
 
@@ -128,10 +129,15 @@ function CheckoutForm({ quote }: { quote: CheckoutQuote }) {
       },
     );
     if (confirm.status.state === "success") {
-      setPaid(true);
       setPayStatus({ state: "success" });
       // The backend has already emptied the cart; this also sets the navbar count to 0
       await emptyCart();
+      // NEW (#33, #54): go to the order's page, which shows "Order confirmed" + the countdown.
+      // replace: true = the Back button skips the checkout (it can't be paid twice anyway)
+      navigate(`/orders/${placed.id}`, {
+        replace: true,
+        state: { justPaid: true },
+      });
       return;
     }
     // Not paid: show Stripe's reason if it gave one (e.g. "Your card was declined.")
@@ -141,19 +147,6 @@ function CheckoutForm({ quote }: { quote: CheckoutQuote }) {
         ? `Payment failed, please try again. ${payment.error.message}`
         : "Payment failed, please try again.",
     });
-  }
-
-  // After a good payment: only the confirmation is shown
-  if (paid && order !== null) {
-    return (
-      <section className="checkout-card">
-        <p className="form-message success">
-          ✓ Order confirmed! {order.order_number} from {order.restaurant_name},{" "}
-          {toPounds(order.breakup.total)} paid.
-        </p>
-        <Link to="/">← Back to restaurants</Link>
-      </section>
-    );
   }
 
   return (
