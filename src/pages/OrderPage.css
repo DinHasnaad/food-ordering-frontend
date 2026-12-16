@@ -1,17 +1,31 @@
-/* ---------- Order page with the live countdown (#33, #54) ---------- */
+/* ---------- Order page with the live countdown (#33, #54), like screenshot 06 ---------- */
 
 /* Green "Order confirmed" banner across the top */
 .order-banner {
   margin-bottom: 20px;
+  font-size: 16px;
 }
 
-/* Laptop: countdown (360px) on the left, everything else on the right */
+/* Laptop: countdown card (330px) on the left, everything else on the right */
 .order-page {
   display: grid;
-  grid-template-columns: 360px 1fr 1fr;
-  gap: 20px;
+  grid-template-columns: 330px 1fr;
+  gap: 24px;
   align-items: start;
   margin-bottom: 20px;
+}
+
+/* Right-hand side: steps card on top, then 2 cards side by side */
+.order-right {
+  display: grid;
+  gap: 18px;
+}
+
+.order-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
 }
 
 /* White rounded card, like the Checkout page */
@@ -19,122 +33,199 @@
   background: white;
   border: 1px solid var(--line);
   border-radius: 18px;
-  padding: 20px 24px;
+  padding: 24px;
 }
 
-.order-card h2 {
-  margin: 0 0 12px;
-  font-size: 20px;
+.order-card h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 800;
 }
 
-/* The countdown card is tall: it spans 2 rows on the left */
+/* ----- Left: the countdown ----- */
 .countdown-card {
-  grid-row: span 2;
   text-align: center;
 }
 
 .countdown-title {
   color: var(--red);
   text-transform: uppercase;
-  letter-spacing: 1px;
-  font-size: 16px !important;
+  font-size: 14px;
+  font-weight: 900;
+  margin: 0 0 10px;
 }
 
-/* The ring: a circle whose background (set in Countdown.tsx) is the red/light ring */
+/* The SVG ring with the time laid on top of it in the middle */
 .countdown-ring {
-  width: 240px;
-  height: 240px;
-  border-radius: 50%;
-  margin: 12px auto;
-  display: grid;
-  place-items: center;
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: 0 auto;
 }
 
-/* White circle on top, leaving only a 14px ring showing */
-.countdown-inner {
-  width: 212px;
-  height: 212px;
-  border-radius: 50%;
-  background: white;
+.countdown-middle {
+  position: absolute;
+  inset: 0; /* cover the whole ring */
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
 }
 
-.countdown-bolt {
-  font-size: 28px;
+/* The small red rounded square with the ⚡ */
+.bolt-tile {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--red);
+  color: white;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  margin-bottom: 4px;
 }
 
 .countdown-time {
-  font-size: 56px;
-  font-weight: 800;
+  font-size: 48px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums; /* every digit the same width, so it doesn't wobble */
 }
 
+.countdown-unit {
+  color: var(--muted);
+  font-weight: 800;
+}
+
 .expected {
-  font-size: 20px;
+  font-weight: 900;
+  font-size: 18px;
+  margin: 14px 0 0;
+}
+
+.bold {
   font-weight: 700;
-  margin: 8px 0 0;
+  margin-top: 4px;
 }
 
-/* The steps card spans the 2 right-hand columns */
-.order-steps-card {
-  grid-column: span 2;
+/* "How we worked it out": a thin line above, then label/minutes rows */
+.working {
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.9;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 12px;
 }
 
+.working-title {
+  color: var(--muted);
+  font-weight: 900;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.working-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* The minutes never break onto two lines ("7" and "min") */
+.working-row span:last-child {
+  white-space: nowrap;
+}
+
+.working-row.total {
+  font-weight: 900;
+}
+
+/* ----- Right: order number, badge and the 4 steps ----- */
 .order-card-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  margin-bottom: 20px;
 }
 
-/* The 4 steps in a row: Paid, Preparing, Out for delivery, Delivered */
+.order-card-head h3 {
+  margin: 0;
+}
+
 .order-steps {
   list-style: none;
   padding: 0;
-  margin: 20px 0 0;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  text-align: center;
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
 }
 
+/* One step: dot, label, time. position: relative so the joining line can sit behind it */
 .order-steps li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  flex: 1;
+  text-align: center;
+  position: relative;
+  font-size: 14px;
+  font-weight: 800;
   color: var(--muted);
 }
 
-/* The round dot for each step */
+/* The line joining this step to the next one (not after the last step).
+   It starts at the middle of this dot and ends at the middle of the next. */
+.order-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  width: 100%;
+  height: 4px;
+  background: var(--line);
+}
+
+/* The round dot for each step (z-index keeps it on top of the line) */
 .step-dot {
-  width: 48px;
-  height: 48px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
+  margin: 0 auto 8px;
   display: grid;
   place-items: center;
-  font-size: 20px;
-  border: 2px solid var(--line);
   background: white;
+  border: 3px solid var(--line);
+  font-size: 17px;
+  position: relative;
+  z-index: 1;
 }
 
 .step-label {
-  font-weight: 700;
+  display: block;
 }
 
-/* Steps already done: green dot with a tick */
+.step-time {
+  display: block;
+  font-weight: 700;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+/* Steps already done: green dot with a tick, and a green line to the next step */
 .order-steps li.done {
-  color: #2a7a4b;
+  color: #2e7d4f;
 }
 .order-steps li.done .step-dot {
-  background: #2a7a4b;
-  border-color: #2a7a4b;
+  background: #2e7d4f;
+  border-color: #2e7d4f;
   color: white;
 }
+.order-steps li.done::after {
+  background: #2e7d4f !important;
+}
 
-/* The step we're on now: red ring */
+/* The step we're on now: red ring, light red inside */
 .order-steps li.current {
   color: var(--red);
 }
@@ -143,34 +234,57 @@
   background: var(--red-light);
 }
 
-/* One dish: name on the left, prep time chip on the right */
+/* NEW (#35): the newest bell message, under the steps */
+.bell-message {
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 12px 16px;
+  margin-top: 22px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ----- Items and delivery ----- */
 .order-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 6px 0;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.95;
 }
 
-.prep-chip {
-  background: #fdf0d5;
-  color: #b06a00;
-  font-weight: 700;
+/* The chips keep their normal height inside the taller item rows */
+.order-item .tag {
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* Green "ready" chip for 0-minute items (crisps, cans) */
+.tag-ready {
+  background: #e4f3ea;
+  color: #2e7d4f;
+}
+
+.delivery-card div {
   font-size: 14px;
-  padding: 2px 10px;
-  border-radius: 8px;
+  font-weight: 700;
+  line-height: 1.8;
+}
+
+.delivery-card .small {
+  font-size: 12.5px;
 }
 
 /* Phone: everything in one column */
 @media (max-width: 800px) {
-  .order-page {
+  .order-page,
+  .order-bottom {
     grid-template-columns: 1fr;
   }
-  .countdown-card,
-  .order-steps-card {
-    grid-row: auto;
-    grid-column: auto;
-  }
-  .order-steps {
-    font-size: 13px;
+  .order-steps li {
+    font-size: 12px;
   }
 }

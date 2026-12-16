@@ -1,15 +1,18 @@
-// OrderPage.tsx (#33, #54) - one order
+// OrderPage.tsx (#33, #54, #32, #35) - one order, laid out like screenshot 06
 // Address: /orders/:id   e.g. /orders/12
-// 1. Loads GET /api/orders/{id} (my order only; someone else's gives 404).
-// 2. Shows the live countdown, the 4 status steps, the dishes and the delivery details.
-// 3. Loads the order again every 10 seconds, so a new status shows without refreshing.
+// 1. Loads GET /api/orders/{id} (my order only; someone else's gives 404)
+//    and GET /api/orders/{id}/notifications (the bell messages, from MongoDB).
+// 2. Left: the live countdown + "How we worked it out".
+//    Right: the 4 status steps + the latest bell message, then the dishes and the delivery details.
+// 3. Loads both again every 5 seconds, so a new status (moved by the Kafka status mover)
+//    shows without refreshing.
 // The Checkout page sends customers here straight after paying, with justPaid = true.
 
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { authFetch } from "../api";
 import type { ApiStatus } from "../api";
-import type { OrderDetail } from "../types";
+import type { OrderDetail, OrderNotification } from "../types";
 import Countdown from "../components/Countdown";
 import { statusBadge, toClock } from "../orderStatus";
 
@@ -30,6 +33,11 @@ function toPounds(price: number): string {
   return `£${price.toFixed(2)}`;
 }
 
+// "07700900123" -> "07700 900123" (easier to read, like screenshot 06)
+function toPhone(phone: string): string {
+  return phone.length === 11 ? `${phone.slice(0, 5)} ${phone.slice(5)}` : phone;
+}
+
 function OrderPage() {
   const { id } = useParams(); // the :id part of the address
   const location = useLocation();
@@ -38,6 +46,8 @@ function OrderPage() {
 
   const [loadStatus, setLoadStatus] = useState<ApiStatus>({ state: "loading" });
   const [order, setOrder] = useState<OrderDetail | null>(null);
+  // NEW (#35): the order's bell messages, newest first ([] if there are none yet)
+  const [notifications, setNotifications] = useState<OrderNotification[]>([]);
 
   // Load now, then again every RELOAD_SECONDS. Cleanup stops the timer when we leave.
   useEffect(() => {
@@ -46,6 +56,11 @@ function OrderPage() {
       setLoadStatus(result.status);
       if (result.status.state === "success") {
         setOrder(result.data as OrderDetail);
+        // The bell messages are extra: if they fail to load, the page still works
+        const bell = await authFetch(`/api/orders/${id}/notifications`);
+        if (bell.status.state === "success") {
+          setNotifications(bell.data as OrderNotification[]);
+        }
       }
     }
     load();
@@ -86,19 +101,20 @@ function OrderPage() {
       ? `~${toClock(order.estimated_delivery_at)}`
       : "",
   ];
+  const working = order.working;
 
   return (
     <main className="page">
       {justPaid && (
         <p className="form-message success order-banner">
           ✓ Order confirmed! Payment of {toPounds(order.breakup.total)}{" "}
-          received. Order <strong>{order.order_number}</strong> has gone to{" "}
+          received. Order <strong>#{order.order_number}</strong> has gone to{" "}
           {order.restaurant_name}.
         </p>
       )}
 
       <div className="order-page">
-        {/* LEFT: the countdown (only once the order is paid) */}
+        {/* LEFT: the countdown and how it was worked out (only once paid) */}
         <section className="order-card countdown-card">
           <h2 className="countdown-title">⚡ SnackTrack countdown ⚡</h2>
           {order.paid_at && order.estimated_delivery_at ? (
@@ -109,13 +125,15 @@ function OrderPage() {
                 serverTime={order.server_time}
                 delivered={delivered}
               />
-              {/* NEW (#32): "Delivered at" once it has arrived, "Expected at" before */}
+              {/* "Delivered at" once it has arrived, "Expected at" before */}
               <p className="expected">
                 {delivered ? "Delivered at" : "Expected at"}{" "}
                 {toClock(order.estimated_delivery_at)}
               </p>
               {!delivered && (
-                <p className="muted small">Updates live, no need to refresh</p>
+                <p className="muted small bold">
+                  Updates live, no need to refresh
+                </p>
               )}
             </>
           ) : (
@@ -123,69 +141,116 @@ function OrderPage() {
               The countdown starts once the order is paid.
             </p>
           )}
-        </section>
 
-        {/* RIGHT TOP: order number, badge and the 4 steps */}
-        <section className="order-card order-steps-card">
-          <div className="order-card-head">
-            <h2>
-              Order {order.order_number} · {order.restaurant_name}
-            </h2>
-            <span className={`badge ${badge.className}`}>{badge.text}</span>
-          </div>
-
-          <ol className="order-steps">
-            {STEPS.map((step, index) => (
-              // done = finished (green tick), current = the step we're on now
-              <li
-                key={step.status}
-                className={
-                  isDone(index) ? "done" : index === stepNow ? "current" : ""
-                }
-              >
-                <span className="step-dot">
-                  {isDone(index) ? "✓" : step.icon}
+          {/* NEW (#54): the recipe behind the countdown, in real minutes */}
+          {working && (
+            <div className="working">
+              <div className="working-title">How we worked it out</div>
+              <div className="working-row">
+                <span>🍳 Longest prep ({working.longest_prep_dish})</span>
+                <span>{working.longest_prep_minutes} min</span>
+              </div>
+              <div className="working-row">
+                <span>🛵 Rider pickup</span>
+                <span>{working.pickup_minutes} min</span>
+              </div>
+              <div className="working-row">
+                <span>
+                  📍{" "}
+                  {working.ride_miles !== null
+                    ? `Ride, ${working.ride_miles} mi (min 5)`
+                    : "Ride (standard time)"}
                 </span>
-                <span className="step-label">{step.label}</span>
-                <span className="muted small">{stepTimes[index]}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* BOTTOM LEFT: the dishes with their prep times */}
-        <section className="order-card">
-          <h2>Items</h2>
-          {order.items.map((item, index) => (
-            <div key={index} className="order-item">
-              <span>
-                {item.quantity > 1 && `${item.quantity} × `}
-                {item.name}
-                {item.size_name && ` (${item.size_name})`}
-              </span>
-              <span className="prep-chip">{item.prep_minutes} min</span>
+                <span>{working.ride_minutes} min</span>
+              </div>
+              <div className="working-row total">
+                <span>Total</span>
+                <span>{working.total_minutes} min</span>
+              </div>
             </div>
-          ))}
+          )}
         </section>
 
-        {/* BOTTOM RIGHT: where it's going and what was paid */}
-        <section className="order-card">
-          <h2>Delivery and payment</h2>
-          <p>
-            📍 {order.delivery_address_line}
-            {order.delivery_city && `, ${order.delivery_city}`}{" "}
-            {order.delivery_postcode}
-          </p>
-          <p>📞 {order.phone}</p>
-          <p>💳 Card (test mode) · {toPounds(order.breakup.total)}</p>
-          <p className="muted small">
-            Items {toPounds(order.breakup.items_subtotal)} · Service{" "}
-            {toPounds(order.breakup.service_fee)} · Delivery{" "}
-            {toPounds(order.breakup.delivery_fee)}
-            {order.breakup.surcharge > 0 &&
-              ` · ${order.breakup.surcharge_label} ${toPounds(order.breakup.surcharge)}`}
-          </p>
-        </section>
+        {/* RIGHT: steps card on top, then items and delivery side by side */}
+        <div className="order-right">
+          <section className="order-card">
+            <div className="order-card-head">
+              <h3>
+                Order #{order.order_number} · {order.restaurant_name}
+              </h3>
+              {/* "●" dot in front of the status, like screenshot 06 */}
+              <span className={`badge ${badge.className}`}>● {badge.text}</span>
+            </div>
+
+            {/* The 4 steps joined by a line that turns green as each step is done */}
+            <ol className="order-steps">
+              {STEPS.map((step, index) => (
+                // done = finished (green tick), current = the step we're on now
+                <li
+                  key={step.status}
+                  className={
+                    isDone(index) ? "done" : index === stepNow ? "current" : ""
+                  }
+                >
+                  <span className="step-dot">
+                    {isDone(index) ? "✓" : step.icon}
+                  </span>
+                  <span className="step-label">{step.label}</span>
+                  <span className="step-time">{stepTimes[index]}</span>
+                </li>
+              ))}
+            </ol>
+
+            {/* NEW (#35): the newest bell message, written to MongoDB by the Kafka
+                notification consumer */}
+            {notifications.length > 0 && (
+              <div className="bell-message">🔔 {notifications[0].message}</div>
+            )}
+          </section>
+
+          <div className="order-bottom">
+            {/* The dishes: "2 × " for more than one, size in brackets,
+                prep time chip ("ready" for 0-minute items like crisps and cans) */}
+            <section className="order-card">
+              <h3>Items</h3>
+              {order.items.map((item, index) => (
+                <div key={index} className="order-item">
+                  <span>
+                    {item.quantity > 1 && `${item.quantity} × `}
+                    {item.name}
+                    {item.size_name && ` (${item.size_name})`}
+                  </span>
+                  {item.prep_minutes > 0 ? (
+                    <span className="tag tag-time">
+                      {item.prep_minutes} min
+                    </span>
+                  ) : (
+                    <span className="tag tag-ready">ready</span>
+                  )}
+                </div>
+              ))}
+            </section>
+
+            {/* Where it's going and what was paid */}
+            <section className="order-card delivery-card">
+              <h3>Delivery and payment</h3>
+              <div>
+                📍 {order.delivery_address_line}
+                {order.delivery_city && `, ${order.delivery_city}`}{" "}
+                {order.delivery_postcode}
+              </div>
+              <div>📞 {toPhone(order.phone)}</div>
+              <div>💳 Card (test mode) · {toPounds(order.breakup.total)}</div>
+              <div className="muted small">
+                Items {toPounds(order.breakup.items_subtotal)} · Service{" "}
+                {toPounds(order.breakup.service_fee)} · Delivery{" "}
+                {toPounds(order.breakup.delivery_fee)}
+                {order.breakup.surcharge > 0 &&
+                  ` · ${order.breakup.surcharge_label} ${toPounds(order.breakup.surcharge)}`}
+              </div>
+            </section>
+          </div>
+        </div>
       </div>
 
       <Link to="/orders">← All my orders</Link>

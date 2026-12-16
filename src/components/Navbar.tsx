@@ -2,7 +2,9 @@
 // The top menu shown on EVERY page: logo, links, and the cart icon.
 
 // Link = React Router's version of <a>. It changes page WITHOUT reloading the whole site.
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { authFetch } from "../api";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext"; // NEW (#6)
 
@@ -14,6 +16,21 @@ function Navbar() {
   // NEW (#6): the number of items comes from CartContext (0 when logged out)
   const { cart } = useCart();
   const cartCount = cart?.item_count ?? 0; // ?. and ?? = "if cart is null, use 0"
+
+  // NEW (#54): the customer's first name for "👤 Sam" (like the screenshots).
+  // Loaded from GET /api/users/me whenever someone logs in (only shown while logged in).
+  const [firstName, setFirstName] = useState("");
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    async function loadName() {
+      const result = await authFetch("/api/users/me");
+      if (result.status.state === "success") {
+        const fullName = (result.data as { full_name: string }).full_name;
+        setFirstName(fullName.split(" ")[0]); // "Sam Smith" -> "Sam"
+      }
+    }
+    loadName();
+  }, [isLoggedIn]);
 
   // Log out: forget the token, then go to Home
   async function handleLogOut() {
@@ -40,7 +57,8 @@ function Navbar() {
         {isLoggedIn ? (
           <>
             <Link to="/orders">My orders</Link> {/* NEW (#33) */}
-            <Link to="/profile">Profile</Link>
+            {/* NEW (#54): "👤 Sam" opens the Profile page ("Profile" until the name loads) */}
+            <Link to="/profile">👤 {firstName || "Profile"}</Link>
             <button className="link-button" onClick={handleLogOut}>
               Log out
             </button>

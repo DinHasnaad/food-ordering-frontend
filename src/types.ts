@@ -152,6 +152,23 @@ export type OrderDetail = {
   ready_at: string | null; // when the kitchen should be done
   pickup_at: string | null; // when the rider should collect it
   server_time: string; // the backend's clock, to correct a wrong laptop clock
+  working: DeliveryWorking | null; // NEW (#54): "How we worked it out"; null until paid
+};
+
+// NEW (#54): the "How we worked it out" box under the countdown (backend: DeliveryWorking)
+export type DeliveryWorking = {
+  longest_prep_dish: string; // e.g. "Chicken Shawarma Wrap"
+  longest_prep_minutes: number;
+  pickup_minutes: number;
+  ride_miles: number | null; // null = the postcode couldn't be looked up
+  ride_minutes: number;
+  total_minutes: number;
+};
+
+// NEW (#35): one notification for an order, from MongoDB (backend: OrderNotificationOut)
+export type OrderNotification = {
+  message: string;
+  created_at: string;
 };
 
 // NEW (#33): one line on the My orders page (backend: OrderSummary, GET /api/orders)
