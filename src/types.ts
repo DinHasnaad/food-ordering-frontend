@@ -62,6 +62,8 @@ export type RestaurantCard = {
   is_open: boolean;
   open_label: string;
   distance_miles: number | null; // NEW (#17): miles from the customer, null if we don't know where they are
+  estimated_minutes: number | null; // NEW (#72): about how long until the food is at the door; null = location unknown
+  is_quick: boolean | null; // NEW (#72): true = arrives within 20 minutes (the SnackTrack promise)
 };
 
 // NEW (#6): one line in the cart (backend: CartLineOut)

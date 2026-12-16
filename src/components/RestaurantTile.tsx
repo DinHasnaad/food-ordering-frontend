@@ -14,6 +14,12 @@ const PLACEHOLDER: Record<string, string> = {
   Noodles: "🍜",
   Drinks: "🧃",
   Smoothies: "🍓",
+  // NEW (#72): the Ilford restaurants
+  Grill: "🍢",
+  "Street food": "🥙",
+  Desserts: "🧇",
+  Bagels: "🥯",
+  Pizza: "🍕",
 };
 
 type RestaurantTileProps = {
@@ -39,6 +45,19 @@ function RestaurantTile({ restaurant }: RestaurantTileProps) {
 
       <h3>{restaurant.name}</h3>
       <p className="muted">{restaurant.description ?? restaurant.cuisine}</p>
+
+      {/* NEW (#72): delivery time, only when we know where the customer is.
+          Quick ones (20 min or less) get the red ⚡ tag; slower ones say so honestly. */}
+      {restaurant.estimated_minutes !== null &&
+        (restaurant.is_quick ? (
+          <span className="tag tag-time">
+            ⚡ ~{restaurant.estimated_minutes} min
+          </span>
+        ) : (
+          <span className="tag tag-slow">
+            Takes longer: about {restaurant.estimated_minutes} min
+          </span>
+        ))}
 
       <div className="tile-bottom">
         {/* Green "Open until 23:00" or grey "Closed, opens at 17:00" */}
