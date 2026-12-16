@@ -71,6 +71,11 @@ function OrderPage() {
   const badge = statusBadge(order);
   // Which step we're on: 0 = Paid ... 3 = Delivered (-1 = not paid yet)
   const stepNow = STEPS.findIndex((step) => step.status === order.status);
+  // NEW (#32): Delivered is the LAST step, so once we reach it there is nothing
+  // still "in progress": every step, Delivered too, gets a green tick
+  const delivered = order.status === "delivered";
+  // A step is done if it is before the current one, or if the order is delivered
+  const isDone = (index: number) => index < stepNow || delivered;
   // The time under each step: the paid time, then the backend's estimates
   // (~ = "about"). Empty until the order is paid.
   const stepTimes = [
@@ -102,11 +107,16 @@ function OrderPage() {
                 paidAt={order.paid_at}
                 arriveAt={order.estimated_delivery_at}
                 serverTime={order.server_time}
+                delivered={delivered}
               />
+              {/* NEW (#32): "Delivered at" once it has arrived, "Expected at" before */}
               <p className="expected">
-                Expected at {toClock(order.estimated_delivery_at)}
+                {delivered ? "Delivered at" : "Expected at"}{" "}
+                {toClock(order.estimated_delivery_at)}
               </p>
-              <p className="muted small">Updates live, no need to refresh</p>
+              {!delivered && (
+                <p className="muted small">Updates live, no need to refresh</p>
+              )}
             </>
           ) : (
             <p className="muted">
@@ -126,15 +136,15 @@ function OrderPage() {
 
           <ol className="order-steps">
             {STEPS.map((step, index) => (
-              // done = before the current step, current = the step we're on now
+              // done = finished (green tick), current = the step we're on now
               <li
                 key={step.status}
                 className={
-                  index < stepNow ? "done" : index === stepNow ? "current" : ""
+                  isDone(index) ? "done" : index === stepNow ? "current" : ""
                 }
               >
                 <span className="step-dot">
-                  {index < stepNow ? "✓" : step.icon}
+                  {isDone(index) ? "✓" : step.icon}
                 </span>
                 <span className="step-label">{step.label}</span>
                 <span className="muted small">{stepTimes[index]}</span>

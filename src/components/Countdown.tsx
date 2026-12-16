@@ -12,6 +12,7 @@ type CountdownProps = {
   paidAt: string; // when the countdown started
   arriveAt: string; // estimated_delivery_at
   serverTime: string; // the backend's clock when the order was loaded
+  delivered: boolean; // NEW (#32): true once the order's status is "delivered"
 };
 
 // 985 seconds -> "16:25"; padStart adds a leading 0: 5 -> "05"
@@ -21,7 +22,12 @@ function toMinSec(totalSeconds: number): string {
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
-function Countdown({ paidAt, arriveAt, serverTime }: CountdownProps) {
+function Countdown({
+  paidAt,
+  arriveAt,
+  serverTime,
+  delivered,
+}: CountdownProps) {
   // How far the laptop's clock is from the backend's (in milliseconds).
   // useState with a function = worked out once, when the component first shows.
   const [clockOffset] = useState(
@@ -56,7 +62,12 @@ function Countdown({ paidAt, arriveAt, serverTime }: CountdownProps) {
           <span className="countdown-bolt">⚡</span>
           <span className="countdown-time">{toMinSec(secondsLeft)}</span>
           <span className="muted">
-            {secondsLeft > 0 ? "min : sec" : "should be with you"}
+            {/* NEW (#32): Delivered (from the backend) wins over the clock */}
+            {delivered
+              ? "delivered, enjoy!"
+              : secondsLeft > 0
+                ? "min : sec"
+                : "arriving now"}
           </span>
         </div>
       </div>
