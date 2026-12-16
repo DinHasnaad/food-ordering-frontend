@@ -119,3 +119,47 @@ export type PlacedOrder = {
   // Only POST /api/orders sends it (confirm-payment does not), so it is optional here.
   client_secret?: string;
 };
+
+// NEW (#33, #54): one line of an order (backend: OrderItemOut)
+export type OrderItem = {
+  name: string;
+  size_name: string | null;
+  unit_price: number;
+  quantity: number;
+  line_total: number;
+  prep_minutes: number; // how long the kitchen needs for this dish
+};
+
+// NEW (#33, #54): one order with everything (backend: OrderOut, GET /api/orders/{id})
+// Times come as text in ISO format, e.g. "2026-12-16T12:30:00Z"
+export type OrderDetail = {
+  id: number;
+  order_number: string;
+  status: string; // "pending", "paid", "preparing", "out_for_delivery", "delivered"
+  payment_status: string | null; // "pending", "succeeded" or "failed"
+  restaurant_name: string;
+  items: OrderItem[];
+  breakup: PriceBreakup;
+  delivery_address_line: string;
+  delivery_city: string | null;
+  delivery_postcode: string;
+  phone: string;
+  created_at: string;
+  paid_at: string | null; // empty until paid
+  estimated_delivery_at: string | null; // when the food should arrive
+  ready_at: string | null; // when the kitchen should be done
+  pickup_at: string | null; // when the rider should collect it
+  server_time: string; // the backend's clock, to correct a wrong laptop clock
+};
+
+// NEW (#33): one line on the My orders page (backend: OrderSummary, GET /api/orders)
+export type OrderSummary = {
+  id: number;
+  order_number: string;
+  restaurant_name: string;
+  created_at: string;
+  total: number;
+  status: string;
+  payment_status: string | null;
+  estimated_delivery_at: string | null;
+};

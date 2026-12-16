@@ -438,3 +438,33 @@ h1 {
 
   justify-content: center;
 }
+
+/* ---------- Status badges (#33, #54): used by My orders and the order page ---------- */
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px; /* fully rounded "pill" */
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.badge-green {
+  background: #e3f3ea;
+  color: #2a7a4b;
+}
+.badge-orange {
+  background: #fdf0d5;
+  color: #b06a00;
+}
+.badge-blue {
+  background: #e4eefb;
+  color: #285a9e;
+}
+.badge-red {
+  background: var(--red-light);
+  color: var(--red);
+}
+.badge-grey {
+  background: #f0ebe6;
+  color: var(--muted);
+}
