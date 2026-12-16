@@ -112,6 +112,17 @@
   margin-top: 4px;
 }
 
+/* NEW (#72): the delivery-time tag sits on its own line, only as wide as its text */
+.restaurant-tile > .tag {
+  align-self: flex-start;
+}
+
+/* NEW (#72): grey tag for restaurants that can't make it in 20 minutes */
+.tag-slow {
+  background: #eee7e1;
+  color: var(--muted);
+}
+
 /* Phones: smaller heading so the first restaurants are visible straight away */
 @media (max-width: 600px) {
   .home-hero h1 {

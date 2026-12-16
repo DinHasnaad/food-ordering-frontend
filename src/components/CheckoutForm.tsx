@@ -24,6 +24,37 @@ import { authFetch } from "../api";
 import type { ApiStatus } from "../api";
 import { useCart } from "../context/CartContext";
 import type { CheckoutQuote, PlacedOrder } from "../types";
+import { loadLocation } from "../location";
+
+// NEW (#72): a UK postcode looks like "NW1 8AH" or "IG14SF" (letters, numbers, then number + 2 letters)
+const POSTCODE_PATTERN = /^[A-Z]{1,2}[0-9][A-Z0-9]? ?[0-9][A-Z]{2}$/i;
+
+// NEW (#72): "nw1 8ah" and "NW18AH" are the same postcode, so compare without spaces, in capitals
+function samePostcode(first: string, second: string): boolean {
+  const tidy = (text: string) => text.replace(/\s/g, "").toUpperCase();
+  return tidy(first) === tidy(second);
+}
+
+// NEW (#72): which address do we put in the boxes at the start?
+// The customer picked a postcode on the Home page, and the restaurants they saw are near THAT
+// postcode, so we deliver there. The street and town from the profile are only used if the
+// profile is for the same postcode; otherwise those boxes start empty for them to fill in.
+// If the Home page has no postcode (e.g. "your location"), we use the profile as before.
+function startAddress(quote: CheckoutQuote) {
+  const homeLabel = loadLocation()?.label ?? "";
+  const profile = {
+    postcode: quote.postcode ?? "",
+    address_line: quote.address_line ?? "",
+    city: quote.city ?? "",
+  };
+  if (!POSTCODE_PATTERN.test(homeLabel.trim())) return profile; // Rule A: no postcode on Home
+  if (samePostcode(homeLabel, profile.postcode)) return profile; // Rule B: same place as the profile
+  return {
+    postcode: homeLabel.trim().toUpperCase(),
+    address_line: "",
+    city: "",
+  }; // Rule C: somewhere else
+}
 
 // Turns a number into pounds, e.g. 5.5 -> "£5.50"
 function toPounds(price: number): string {
@@ -149,6 +180,9 @@ function CheckoutForm({ quote }: { quote: CheckoutQuote }) {
     });
   }
 
+  // NEW (#72): the address the boxes start with (see startAddress above)
+  const start = startAddress(quote);
+
   return (
     // One <form> around both columns, so the Pay button on the right submits it
     <form className="checkout-page" onSubmit={handlePay} noValidate>
@@ -163,7 +197,7 @@ function CheckoutForm({ quote }: { quote: CheckoutQuote }) {
               <input
                 className="input"
                 name="postcode"
-                defaultValue={quote.postcode ?? ""}
+                defaultValue={start.postcode}
                 readOnly={order !== null}
               />
               {errors.postcode && (
@@ -175,7 +209,7 @@ function CheckoutForm({ quote }: { quote: CheckoutQuote }) {
               <input
                 className="input"
                 name="address_line"
-                defaultValue={quote.address_line ?? ""}
+                defaultValue={start.address_line}
                 readOnly={order !== null}
               />
               {errors.address && (
@@ -187,7 +221,7 @@ function CheckoutForm({ quote }: { quote: CheckoutQuote }) {
               <input
                 className="input"
                 name="city"
-                defaultValue={quote.city ?? ""}
+                defaultValue={start.city}
                 readOnly={order !== null}
               />
             </label>
@@ -205,7 +239,8 @@ function CheckoutForm({ quote }: { quote: CheckoutQuote }) {
             </label>
           </div>
           <p className="muted small">
-            Filled in from your profile. Changes here are only for this order.
+            Filled in from the postcode you chose and your profile. Changes here
+            are only for this order.
           </p>
         </section>
 
