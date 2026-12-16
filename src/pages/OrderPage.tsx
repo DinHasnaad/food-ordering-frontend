@@ -15,7 +15,7 @@ import { statusBadge, toClock } from "../orderStatus";
 
 import "./OrderPage.css";
 
-const RELOAD_SECONDS = 10; // how often to ask the backend for the latest status
+const RELOAD_SECONDS = 5; // how often to ask the backend for the latest status
 
 // The 4 steps, in order. "status" values match the backend.
 const STEPS = [

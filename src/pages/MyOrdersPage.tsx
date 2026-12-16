@@ -16,11 +16,15 @@ function toPounds(price: number): string {
   return `£${price.toFixed(2)}`;
 }
 
+// NEW (#32): how often to ask the backend for the latest statuses
+const RELOAD_SECONDS = 5;
+
 function MyOrdersPage() {
   const [loadStatus, setLoadStatus] = useState<ApiStatus>({ state: "loading" });
   const [orders, setOrders] = useState<OrderSummary[]>([]);
 
-  // Load my orders once, when the page opens
+  // Load my orders now, then again every RELOAD_SECONDS, so the badges change
+  // (Paid -> Preparing -> ...) without pressing F5. Cleanup stops the timer when we leave.
   useEffect(() => {
     async function load() {
       const result = await authFetch("/api/orders");
@@ -30,6 +34,8 @@ function MyOrdersPage() {
       }
     }
     load();
+    const timer = setInterval(load, RELOAD_SECONDS * 1000);
+    return () => clearInterval(timer);
   }, []);
 
   return (
