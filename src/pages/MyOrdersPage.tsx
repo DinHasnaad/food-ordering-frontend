@@ -1,10 +1,12 @@
 // MyOrdersPage.tsx (#33) - the list of my orders, newest first (screenshot 07 style).
 // Address: /orders   (logged-in customers only)
 // Loads GET /api/orders. Each line opens that order's page (/orders/12).
+// LIVE (#32): reloads the list the moment ANY order changes (Server-Sent Events from
+// GET /api/live/orders), and every 30 seconds as a back-up.
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { authFetch } from "../api";
+import { API_URL, authFetch } from "../api";
 import type { ApiStatus } from "../api";
 import type { OrderSummary } from "../types";
 import { statusBadge, toClock, toDay } from "../orderStatus";
@@ -16,15 +18,16 @@ function toPounds(price: number): string {
   return `£${price.toFixed(2)}`;
 }
 
-// NEW (#32): how often to ask the backend for the latest statuses
-const RELOAD_SECONDS = 5;
+// Back-up reload, in case the live connection is down (#32)
+const RELOAD_SECONDS = 30;
 
 function MyOrdersPage() {
   const [loadStatus, setLoadStatus] = useState<ApiStatus>({ state: "loading" });
   const [orders, setOrders] = useState<OrderSummary[]>([]);
 
-  // Load my orders now, then again every RELOAD_SECONDS, so the badges change
-  // (Paid -> Preparing -> ...) without pressing F5. Cleanup stops the timer when we leave.
+  // Load my orders now, again whenever the live stream says an order changed, and every
+  // RELOAD_SECONDS as a back-up, so the badges change (Paid -> Preparing -> ...) without F5.
+  // Cleanup stops the timer and the stream when we leave.
   useEffect(() => {
     async function load() {
       const result = await authFetch("/api/orders");
@@ -35,7 +38,17 @@ function MyOrdersPage() {
     }
     load();
     const timer = setInterval(load, RELOAD_SECONDS * 1000);
-    return () => clearInterval(timer);
+
+    // NEW (#32) LIVE: ONE Server-Sent Events connection. The backend sends an order id
+    // the moment any order changes in Kafka. It may be someone else's order, so we just
+    // reload MY list (GET /api/orders only ever returns my orders).
+    const stream = new EventSource(`${API_URL}/api/live/orders`);
+    stream.onmessage = () => load();
+
+    return () => {
+      clearInterval(timer);
+      stream.close(); // close the live connection when we leave the page
+    };
   }, []);
 
   return (
