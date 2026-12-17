@@ -117,9 +117,8 @@ function OrderPage() {
     order.paid_at ? toClock(order.paid_at) : "",
     order.ready_at ? `ready ~${toClock(order.ready_at)}` : "",
     order.pickup_at ? `~${toClock(order.pickup_at)}` : "",
-    order.estimated_delivery_at
-      ? `~${toClock(order.estimated_delivery_at)}`
-      : "",
+    // NEW (#54): Delivered shows the PROMISED time (same as "Expected at")
+    order.promised_at ? `~${toClock(order.promised_at)}` : "",
   ];
   const working = order.working;
 
@@ -139,17 +138,15 @@ function OrderPage() {
           <h2 className="countdown-title">⚡ SnackTrack countdown ⚡</h2>
           {order.paid_at && order.estimated_delivery_at ? (
             <>
+              {/* The ring AND the line under it ("Expected at", "Delivered at",
+                  "Was due"), because both need to know the time right now */}
               <Countdown
                 paidAt={order.paid_at}
+                promisedAt={order.promised_at ?? order.estimated_delivery_at}
                 arriveAt={order.estimated_delivery_at}
                 serverTime={order.server_time}
                 delivered={delivered}
               />
-              {/* "Delivered at" once it has arrived, "Expected at" before */}
-              <p className="expected">
-                {delivered ? "Delivered at" : "Expected at"}{" "}
-                {toClock(order.estimated_delivery_at)}
-              </p>
               {!delivered && (
                 <p className="muted small bold">
                   Updates live, no need to refresh
@@ -183,9 +180,14 @@ function OrderPage() {
                 </span>
                 <span>{working.ride_minutes} min</span>
               </div>
+              {/* NEW (#54): the buffer, so the food usually arrives a little early */}
+              <div className="working-row">
+                <span>⏱️ Buffer, so we arrive early</span>
+                <span>+{working.buffer_minutes} min</span>
+              </div>
               <div className="working-row total">
                 <span>Total</span>
-                <span>{working.total_minutes} min</span>
+                <span>{working.promise_minutes} min</span>
               </div>
             </div>
           )}
