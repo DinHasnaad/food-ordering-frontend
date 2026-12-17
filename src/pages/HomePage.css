@@ -190,3 +190,11 @@
   text-decoration: underline;
   font-weight: 700;
 }
+
+/* NEW (#38): the name on the left, the "★ 4.3 (27)" tag on the right */
+.tile-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}

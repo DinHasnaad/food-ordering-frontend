@@ -17,6 +17,8 @@ import { listenToOrders } from "../liveOrders";
 import type { ApiStatus } from "../api";
 import type { OrderDetail, OrderNotification } from "../types";
 import Countdown from "../components/Countdown";
+import RateOrder from "../components/RateOrder"; // NEW (#38)
+import RestaurantRatingsBox from "../components/RestaurantRatingsBox"; // NEW (#38)
 import { statusBadge, toClock } from "../orderStatus";
 
 import "./OrderPage.css";
@@ -51,6 +53,8 @@ function OrderPage() {
   const [order, setOrder] = useState<OrderDetail | null>(null);
   // NEW (#35): the order's bell messages, newest first ([] if there are none yet)
   const [notifications, setNotifications] = useState<OrderNotification[]>([]);
+  // NEW (#38): goes up by 1 after I rate, so the ratings box loads the new average
+  const [ratingsKey, setRatingsKey] = useState(0);
 
   // Load now, reload whenever the live stream says this order changed, and every
   // RELOAD_SECONDS as a back-up. Cleanup stops the timer and the stream when we leave.
@@ -274,6 +278,23 @@ function OrderPage() {
           </div>
         </div>
       </div>
+
+      {/* NEW (#38): once delivered, rate the restaurant (left) and see its ratings
+          (right), like screenshot 08 */}
+      {delivered && (
+        <div className="rate-row">
+          <RateOrder
+            orderId={order.id}
+            restaurantName={order.restaurant_name}
+            onRated={() => setRatingsKey(ratingsKey + 1)}
+          />
+          <RestaurantRatingsBox
+            restaurantId={order.restaurant_id}
+            restaurantName={order.restaurant_name}
+            reloadKey={ratingsKey}
+          />
+        </div>
+      )}
 
       <Link to="/orders">← All my orders</Link>
     </main>

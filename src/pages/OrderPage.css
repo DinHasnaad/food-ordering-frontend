@@ -308,3 +308,157 @@
     font-size: 12px;
   }
 }
+
+/* ----- NEW (#38): rating, like screenshot 08 ----- */
+/* Rate card on the left (wide), restaurant ratings box on the right */
+.rate-row {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 20px;
+}
+
+.rate-card h2 {
+  margin: 0 0 6px;
+  font-weight: 900;
+}
+
+/* 5 big gold stars; grey until hovered or picked */
+.rate-stars {
+  display: flex;
+  gap: 6px;
+  margin: 14px 0 4px;
+}
+
+.rate-star {
+  background: none;
+  border: none;
+  font-size: 48px;
+  line-height: 1;
+  color: #e6ddd5;
+  cursor: pointer;
+  padding: 0;
+}
+
+.rate-star.on {
+  color: #e8a33a;
+}
+
+.rate-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--muted);
+  margin: 16px 0 8px;
+}
+
+/* "What went well?" chips: white with a border, dark when picked */
+.rate-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rate-tag {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rate-tag.picked {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+}
+
+.rate-textarea {
+  width: 100%;
+  min-height: 80px;
+  margin-top: 8px;
+  font: inherit;
+  resize: vertical;
+}
+
+.rate-submit {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.btn-rate {
+  background: var(--red);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 22px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-rate:disabled {
+  background: #b9aca3;
+}
+
+/* After rating: my stars, big and gold */
+.my-stars {
+  color: #e8a33a;
+  font-size: 40px;
+  letter-spacing: 4px;
+}
+
+.rate-comment {
+  font-style: italic;
+}
+
+/* Restaurant ratings box: big average + stars, then one bar per star */
+.ratings-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 16px;
+}
+
+.ratings-average {
+  font-size: 48px;
+  font-weight: 900;
+}
+
+.ratings-stars {
+  color: #e8a33a;
+  font-size: 20px;
+}
+
+.ratings-bar-row {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.ratings-bar {
+  background: #efe6de;
+  border-radius: 999px;
+  height: 8px;
+  overflow: hidden; /* keeps the gold part's corners round */
+}
+
+.ratings-bar div {
+  background: #e8a33a;
+  height: 100%;
+}
+
+/* Phones: the ratings box goes under the rate card */
+@media (max-width: 800px) {
+  .rate-row {
+    grid-template-columns: 1fr;
+  }
+}

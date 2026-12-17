@@ -89,6 +89,17 @@ function MyOrdersPage() {
                       order.status !== "delivered" &&
                       ` · arriving ~${toClock(order.promised_at)}`}
                   </div>
+                  {/* NEW (#38): a delivered order shows my stars, or asks for a rating
+                      (the rating card is on the order's own page) */}
+                  {order.status === "delivered" &&
+                    (order.my_stars !== null ? (
+                      <div className="my-stars-small">
+                        {"★".repeat(order.my_stars)}
+                        {"☆".repeat(5 - order.my_stars)}
+                      </div>
+                    ) : (
+                      <div className="rate-link">★ Rate this order</div>
+                    ))}
                 </div>
                 <span className={`badge ${badge.className}`}>{badge.text}</span>
                 <span className="orders-total">{toPounds(order.total)}</span>

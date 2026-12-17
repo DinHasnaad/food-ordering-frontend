@@ -5,6 +5,7 @@
 
 import { Link } from "react-router-dom";
 import type { RestaurantCard } from "../types";
+import RatingBadge from "./RatingBadge"; // NEW (#38)
 
 // A placeholder emoji for each cuisine, used until restaurants upload photos
 const PLACEHOLDER: Record<string, string> = {
@@ -43,7 +44,14 @@ function RestaurantTile({ restaurant }: RestaurantTileProps) {
         )}
       </div>
 
-      <h3>{restaurant.name}</h3>
+      {/* NEW (#38): name with "★ 4.3 (27)" (or "New") on the right */}
+      <div className="tile-title">
+        <h3>{restaurant.name}</h3>
+        <RatingBadge
+          average={restaurant.rating_average}
+          count={restaurant.rating_count}
+        />
+      </div>
       <p className="muted">{restaurant.description ?? restaurant.cuisine}</p>
 
       {/* NEW (#72): delivery time, only when we know where the customer is.

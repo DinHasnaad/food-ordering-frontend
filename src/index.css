@@ -212,6 +212,17 @@ h1 {
   color: var(--muted);
 }
 
+/* NEW (#38): "★ 4.3 (27)" in gold, and "✨ New" for a restaurant with no ratings yet.
+   Here (not in one page's CSS) because the Home tiles AND the Menu page use them. */
+.tag-rating {
+  background: #fff4d6;
+  color: #9a6b00;
+}
+.tag-new-rating {
+  background: #eef3ff;
+  color: #3b5bb5;
+}
+
 .perks {
   list-style: none; /* no bullet dots */
   padding: 0;
