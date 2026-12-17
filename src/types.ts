@@ -110,6 +110,13 @@ export type CheckoutQuote = {
   phone: string | null;
 };
 
+// NEW (#7): GET /api/checkout/estimate?postcode=... (backend: DeliveryEstimate)
+export type DeliveryEstimate = {
+  minutes: number; // longest prep + pickup + ride + 2 min buffer, e.g. 24
+  miles: number | null; // distance to the postcode; null if it couldn't be looked up
+  delivers: boolean; // false = outside the restaurant's delivery area
+};
+
 // NEW (#7): a placed order (backend: OrderOut), only the parts we use for now
 export type PlacedOrder = {
   id: number;
