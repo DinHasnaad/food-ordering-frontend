@@ -98,6 +98,26 @@
   font-weight: 800;
 }
 
+/* NEW (#54): words in the ring instead of the time ("Arriving now", "Running a little late") */
+.countdown-words {
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.countdown-words.late {
+  color: #b26a00; /* dark amber: calm, not alarming red */
+}
+
+/* NEW (#54): the big green tick once delivered */
+.countdown-tick {
+  font-size: 56px;
+  font-weight: 900;
+  color: #2e7d4f;
+  line-height: 1;
+}
+
 .expected {
   font-weight: 900;
   font-size: 18px;

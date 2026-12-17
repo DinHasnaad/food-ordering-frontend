@@ -84,10 +84,10 @@ function MyOrdersPage() {
                   </strong>
                   <div className="muted small">
                     {toDay(order.created_at)} {toClock(order.created_at)}
-                    {/* Arrival time, only for orders that are on their way */}
-                    {order.estimated_delivery_at &&
+                    {/* Arrival time (the PROMISED time, #54), only for orders on their way */}
+                    {order.promised_at &&
                       order.status !== "delivered" &&
-                      ` · arriving ~${toClock(order.estimated_delivery_at)}`}
+                      ` · arriving ~${toClock(order.promised_at)}`}
                   </div>
                 </div>
                 <span className={`badge ${badge.className}`}>{badge.text}</span>

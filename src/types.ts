@@ -148,7 +148,8 @@ export type OrderDetail = {
   phone: string;
   created_at: string;
   paid_at: string | null; // empty until paid
-  estimated_delivery_at: string | null; // when the food should arrive
+  estimated_delivery_at: string | null; // when the rider really arrives
+  promised_at: string | null; // NEW (#54): the time we promise (+ 2 min buffer)
   ready_at: string | null; // when the kitchen should be done
   pickup_at: string | null; // when the rider should collect it
   server_time: string; // the backend's clock, to correct a wrong laptop clock
@@ -162,7 +163,9 @@ export type DeliveryWorking = {
   pickup_minutes: number;
   ride_miles: number | null; // null = the postcode couldn't be looked up
   ride_minutes: number;
-  total_minutes: number;
+  total_minutes: number; // prep + pickup + ride
+  buffer_minutes: number; // NEW: 2
+  promise_minutes: number; // NEW: total + buffer = the time we promise
 };
 
 // NEW (#35): one notification for an order, from MongoDB (backend: OrderNotificationOut)
@@ -181,4 +184,5 @@ export type OrderSummary = {
   status: string;
   payment_status: string | null;
   estimated_delivery_at: string | null;
+  promised_at: string | null; // NEW (#54): the time we promise (+ 2 min buffer)
 };
