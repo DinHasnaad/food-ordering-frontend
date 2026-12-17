@@ -7,6 +7,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { authFetch } from "../api";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext"; // NEW (#6)
+import Bell from "./Bell"; // NEW (#35)
 
 function Navbar() {
   // Who is logged in comes from AuthContext (shared by the whole app)
@@ -57,6 +58,7 @@ function Navbar() {
         {isLoggedIn ? (
           <>
             <Link to="/orders">My orders</Link> {/* NEW (#33) */}
+            <Bell /> {/* NEW (#35): the 🔔 with the unread count */}
             {/* NEW (#54): "👤 Sam" opens the Profile page ("Profile" until the name loads) */}
             <Link to="/profile">👤 {firstName || "Profile"}</Link>
             <button className="link-button" onClick={handleLogOut}>

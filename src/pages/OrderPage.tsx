@@ -12,7 +12,8 @@
 
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { API_URL, authFetch } from "../api";
+import { authFetch } from "../api";
+import { listenToOrders } from "../liveOrders";
 import type { ApiStatus } from "../api";
 import type { OrderDetail, OrderNotification } from "../types";
 import Countdown from "../components/Countdown";
@@ -69,22 +70,21 @@ function OrderPage() {
     load();
     const timer = setInterval(load, RELOAD_SECONDS * 1000);
 
-    // NEW (#32) LIVE: ONE Server-Sent Events connection, kept open by the browser.
+    // NEW (#32) LIVE: the shared Server-Sent Events connection (liveOrders.ts, #35).
     // The backend sends an order id (e.g. "12") the moment that order changes in Kafka.
     // If it is THIS order, load it again straight away.
-    const stream = new EventSource(`${API_URL}/api/live/orders`);
-    stream.onmessage = (message) => {
-      if (message.data === id) {
+    const stopListening = listenToOrders((orderId) => {
+      if (orderId === id) {
         load();
         // The bell message is saved to MongoDB by the notification consumer, which can
         // finish a moment after the status changes: load once more after 1 second
         setTimeout(load, 1000);
       }
-    };
+    });
 
     return () => {
       clearInterval(timer);
-      stream.close(); // close the live connection when we leave the page
+      stopListening(); // stop listening to live changes when we leave the page
     };
   }, [id]);
 
