@@ -6,7 +6,8 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { API_URL, authFetch } from "../api";
+import { authFetch } from "../api";
+import { listenToOrders } from "../liveOrders";
 import type { ApiStatus } from "../api";
 import type { OrderSummary } from "../types";
 import { statusBadge, toClock, toDay } from "../orderStatus";
@@ -39,15 +40,14 @@ function MyOrdersPage() {
     load();
     const timer = setInterval(load, RELOAD_SECONDS * 1000);
 
-    // NEW (#32) LIVE: ONE Server-Sent Events connection. The backend sends an order id
-    // the moment any order changes in Kafka. It may be someone else's order, so we just
-    // reload MY list (GET /api/orders only ever returns my orders).
-    const stream = new EventSource(`${API_URL}/api/live/orders`);
-    stream.onmessage = () => load();
+    // NEW (#32) LIVE: the shared Server-Sent Events connection (liveOrders.ts, #35).
+    // The backend sends an order id the moment any order changes in Kafka. It may be
+    // someone else's order, so we just reload MY list (GET /api/orders only returns mine).
+    const stopListening = listenToOrders(() => load());
 
     return () => {
       clearInterval(timer);
-      stream.close(); // close the live connection when we leave the page
+      stopListening(); // stop listening to live changes when we leave the page
     };
   }, []);
 
