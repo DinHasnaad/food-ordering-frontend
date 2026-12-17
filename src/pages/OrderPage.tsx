@@ -4,13 +4,15 @@
 //    and GET /api/orders/{id}/notifications (the bell messages, from MongoDB).
 // 2. Left: the live countdown + "How we worked it out".
 //    Right: the 4 status steps + the latest bell message, then the dishes and the delivery details.
-// 3. Loads both again every 5 seconds, so a new status (moved by the Kafka status mover)
-//    shows without refreshing.
+// 3. LIVE (#32): keeps a Server-Sent Events connection to GET /api/live/orders open.
+//    The moment the Kafka status mover changes this order, the backend sends its id
+//    and the page loads both again, so the tick moves straight away without refreshing.
+//    It also reloads every 30 seconds, in case the live connection is down.
 // The Checkout page sends customers here straight after paying, with justPaid = true.
 
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { authFetch } from "../api";
+import { API_URL, authFetch } from "../api";
 import type { ApiStatus } from "../api";
 import type { OrderDetail, OrderNotification } from "../types";
 import Countdown from "../components/Countdown";
@@ -18,7 +20,7 @@ import { statusBadge, toClock } from "../orderStatus";
 
 import "./OrderPage.css";
 
-const RELOAD_SECONDS = 5; // how often to ask the backend for the latest status
+const RELOAD_SECONDS = 30; // back-up reload, in case the live connection is down
 
 // The 4 steps, in order. "status" values match the backend.
 const STEPS = [
@@ -49,7 +51,8 @@ function OrderPage() {
   // NEW (#35): the order's bell messages, newest first ([] if there are none yet)
   const [notifications, setNotifications] = useState<OrderNotification[]>([]);
 
-  // Load now, then again every RELOAD_SECONDS. Cleanup stops the timer when we leave.
+  // Load now, reload whenever the live stream says this order changed, and every
+  // RELOAD_SECONDS as a back-up. Cleanup stops the timer and the stream when we leave.
   useEffect(() => {
     async function load() {
       const result = await authFetch(`/api/orders/${id}`);
@@ -65,7 +68,24 @@ function OrderPage() {
     }
     load();
     const timer = setInterval(load, RELOAD_SECONDS * 1000);
-    return () => clearInterval(timer);
+
+    // NEW (#32) LIVE: ONE Server-Sent Events connection, kept open by the browser.
+    // The backend sends an order id (e.g. "12") the moment that order changes in Kafka.
+    // If it is THIS order, load it again straight away.
+    const stream = new EventSource(`${API_URL}/api/live/orders`);
+    stream.onmessage = (message) => {
+      if (message.data === id) {
+        load();
+        // The bell message is saved to MongoDB by the notification consumer, which can
+        // finish a moment after the status changes: load once more after 1 second
+        setTimeout(load, 1000);
+      }
+    };
+
+    return () => {
+      clearInterval(timer);
+      stream.close(); // close the live connection when we leave the page
+    };
   }, [id]);
 
   if (order === null) {
