@@ -193,3 +193,18 @@ export type OrderSummary = {
   estimated_delivery_at: string | null;
   promised_at: string | null; // NEW (#54): the time we promise (+ 2 min buffer)
 };
+
+// NEW (#35): one notification in the bell (backend: BellNotificationOut)
+export type BellNotification = {
+  order_id: number; // the bell links to /orders/{order_id}
+  order_number: string; // e.g. "ST-10012"
+  message: string;
+  read: boolean;
+  created_at: string;
+};
+
+// NEW (#35): GET /api/notifications (backend: BellOut)
+export type Bell = {
+  unread_count: number;
+  notifications: BellNotification[];
+};

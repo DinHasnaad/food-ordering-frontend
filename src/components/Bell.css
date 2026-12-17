@@ -1,0 +1,89 @@
+/* Bell.css (#35) - the 🔔 in the top menu and its drop-down list */
+
+/* position: relative lets the list open just under the bell */
+.bell {
+  position: relative;
+}
+
+.bell-button {
+  position: relative; /* lets the red number sit on its corner */
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* Red bubble with the unread count, on the bell's top-right corner */
+.bell-count {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  background: var(--red);
+  color: white;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 1px 6px;
+}
+
+/* The drop-down list: a white card under the bell, on top of the page */
+.bell-list {
+  position: absolute;
+  right: 0;
+  top: 40px;
+  width: 320px;
+  max-height: 400px;
+  overflow-y: auto; /* scroll if there are many */
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  padding: 12px;
+  z-index: 10;
+}
+
+.bell-list h3 {
+  margin: 4px 6px 8px;
+}
+
+/* One notification: the message, then the time and order number in grey */
+.nav-links .bell-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.nav-links .bell-item:hover {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+/* New since the bell was last opened: cream background + red line on the left */
+.nav-links .bell-item.unread {
+  background: var(--cream);
+  border-left: 4px solid var(--red);
+}
+
+.bell-item small {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+/* Phones: the list fills most of the screen width */
+@media (max-width: 600px) {
+  .bell-list {
+    width: 280px;
+    right: -60px;
+  }
+}
+
+/* "No notifications yet." */
+.bell-empty {
+  font-size: 14px;
+  margin: 6px;
+}
