@@ -11,7 +11,8 @@ import { getJson } from "../api";
 import type { ApiStatus } from "../api";
 import type { RestaurantMenu } from "../types";
 import DishCard from "../components/DishCard";
-import OpeningHours from "../components/OpeningHours"; // NEW (#28): the weekly hours list
+import OpeningHours from "../components/OpeningHours";
+import RatingBadge from "../components/RatingBadge"; // NEW (#38) // NEW (#28): the weekly hours list
 
 import "./MenuPage.css"; // styles for the Menu page and its dish cards
 
@@ -86,6 +87,8 @@ function MenuPage() {
       {/* Restaurant header card */}
       <section className="restaurant-head">
         <h1>{menu.name}</h1>
+        {/* NEW (#38): average stars and how many ratings, or "New" */}
+        <RatingBadge average={menu.rating_average} count={menu.rating_count} />
         <p className="muted">
           {menu.cuisine} · Delivery £{menu.delivery_fee.toFixed(2)}
         </p>

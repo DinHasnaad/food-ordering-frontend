@@ -49,6 +49,8 @@ export type RestaurantMenu = {
   is_open: boolean; // worked out by the backend in UK time
   open_label: string; // e.g. "Open until 23:00" or "Closed, opens at 11:00"
   sections: MenuSection[];
+  rating_average: number | null; // NEW (#38): e.g. 4.3; null = no ratings yet ("New")
+  rating_count: number; // NEW (#38)
 };
 
 // One restaurant in the Home page list (backend: RestaurantCard, GET /api/restaurants)
@@ -64,6 +66,8 @@ export type RestaurantCard = {
   distance_miles: number | null; // NEW (#17): miles from the customer, null if we don't know where they are
   estimated_minutes: number | null; // NEW (#72): about how long until the food is at the door; null = location unknown
   is_quick: boolean | null; // NEW (#72): true = arrives within 20 minutes (the SnackTrack promise)
+  rating_average: number | null; // NEW (#38): e.g. 4.3; null = no ratings yet ("New")
+  rating_count: number; // NEW (#38)
 };
 
 // NEW (#6): one line in the cart (backend: CartLineOut)
@@ -146,6 +150,7 @@ export type OrderDetail = {
   order_number: string;
   status: string; // "pending", "paid", "preparing", "out_for_delivery", "delivered"
   payment_status: string | null; // "pending", "succeeded" or "failed"
+  restaurant_id: number; // NEW (#38): for the restaurant's ratings box
   restaurant_name: string;
   items: OrderItem[];
   breakup: PriceBreakup;
@@ -192,6 +197,7 @@ export type OrderSummary = {
   payment_status: string | null;
   estimated_delivery_at: string | null;
   promised_at: string | null; // NEW (#54): the time we promise (+ 2 min buffer)
+  my_stars: number | null; // NEW (#38): my rating, null = not rated yet
 };
 
 // NEW (#35): one notification in the bell (backend: BellNotificationOut)
@@ -207,4 +213,21 @@ export type BellNotification = {
 export type Bell = {
   unread_count: number;
   notifications: BellNotification[];
+};
+
+// NEW (#38): my rating for one order (backend: RatingOut)
+export type Rating = {
+  order_id: number;
+  stars: number; // 1 to 5
+  tags: string[]; // e.g. ["fast", "hot_and_fresh"]
+  comment: string | null;
+  created_at: string;
+};
+
+// NEW (#38): GET /api/restaurants/{id}/ratings (backend: RestaurantRatings)
+export type RestaurantRatings = {
+  restaurant_id: number;
+  average: number | null; // null = no ratings yet ("New")
+  count: number;
+  by_stars: Record<string, number>; // { "5": 20, "4": 6, ... } (JSON keys are text)
 };
