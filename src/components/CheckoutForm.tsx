@@ -12,7 +12,7 @@
 //    Paid -> cart emptied, go to the order's page (green "Order confirmed" + countdown).
 //    Not paid -> red message, try again.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { SubmitEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -23,8 +23,9 @@ import {
 import { authFetch } from "../api";
 import type { ApiStatus } from "../api";
 import { useCart } from "../context/CartContext";
-import type { CheckoutQuote, PlacedOrder } from "../types";
+import type { CheckoutQuote, DeliveryEstimate, PlacedOrder } from "../types";
 import { loadLocation } from "../location";
+import { toClock } from "../orderStatus";
 
 // NEW (#72): a UK postcode looks like "NW1 8AH" or "IG14SF" (letters, numbers, then number + 2 letters)
 const POSTCODE_PATTERN = /^[A-Z]{1,2}[0-9][A-Z0-9]? ?[0-9][A-Z]{2}$/i;
@@ -81,6 +82,23 @@ function findErrors(data: FormData): FormErrors {
     found.phone = "UK mobile: 11 digits starting 07";
   }
   return found;
+}
+
+// NEW (#7): the estimate from the backend + the clock time it means if paid now
+type ShownEstimate = DeliveryEstimate & { arrivesAt: string };
+
+// NEW (#7): asks GET /api/checkout/estimate for a postcode.
+// Returns null if the box doesn't hold a postcode yet, or the call fails.
+async function fetchEstimate(postcode: string): Promise<ShownEstimate | null> {
+  if (!POSTCODE_PATTERN.test(postcode.trim())) return null;
+  const result = await authFetch(
+    `/api/checkout/estimate?postcode=${encodeURIComponent(postcode.trim())}`,
+  );
+  if (result.status.state !== "success") return null;
+  const estimate = result.data as DeliveryEstimate;
+  // e.g. now + 24 min -> "12:47"
+  const arrives = new Date(Date.now() + estimate.minutes * 60 * 1000);
+  return { ...estimate, arrivesAt: toClock(arrives.toISOString()) };
 }
 
 function CheckoutForm({ quote }: { quote: CheckoutQuote }) {
@@ -183,6 +201,18 @@ function CheckoutForm({ quote }: { quote: CheckoutQuote }) {
   // NEW (#72): the address the boxes start with (see startAddress above)
   const start = startAddress(quote);
 
+  // NEW (#7): "Arrives at about 12:47 (24 min)" BEFORE paying (screenshot 05).
+  // The backend works it out the same way as the countdown after paying, for the postcode
+  // in the Postcode box. null = not known (no postcode yet, or the call failed).
+  const [estimate, setEstimate] = useState<ShownEstimate | null>(null);
+
+  // Once when the form opens, for the postcode the boxes start with.
+  // (.then: the answer is saved when it comes back, not straight away inside the effect)
+  useEffect(() => {
+    fetchEstimate(start.postcode).then(setEstimate);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     // One <form> around both columns, so the Pay button on the right submits it
     <form className="checkout-page" onSubmit={handlePay} noValidate>
@@ -199,6 +229,10 @@ function CheckoutForm({ quote }: { quote: CheckoutQuote }) {
                 name="postcode"
                 defaultValue={start.postcode}
                 readOnly={order !== null}
+                // NEW (#7): a changed postcode can change the ride time, so ask again
+                onBlur={(event) =>
+                  fetchEstimate(event.target.value).then(setEstimate)
+                }
               />
               {errors.postcode && (
                 <span className="field-error">{errors.postcode}</span>
@@ -290,7 +324,10 @@ function CheckoutForm({ quote }: { quote: CheckoutQuote }) {
           <span>{toPounds(breakup.service_fee)}</span>
         </div>
         <div className="summary-line">
-          <span>Delivery fee</span>
+          {/* NEW (#7): the distance too, when we know it, e.g. "Delivery fee (0.8 mi)" */}
+          <span>
+            Delivery fee{estimate?.miles != null && ` (${estimate.miles} mi)`}
+          </span>
           <span>{toPounds(breakup.delivery_fee)}</span>
         </div>
         {/* Only when the admin has switched the surcharge on */}
@@ -305,6 +342,23 @@ function CheckoutForm({ quote }: { quote: CheckoutQuote }) {
           <span>Total</span>
           <span>{toPounds(breakup.total)}</span>
         </div>
+
+        {/* NEW (#7): estimated arrival before paying (amber box, screenshot 05).
+            Red instead if the restaurant doesn't deliver to that postcode (Rule 16). */}
+        {estimate !== null && !estimate.delivers && (
+          <p className="form-message error">
+            {cart.restaurant_name} doesn't deliver to this postcode. Please
+            choose a restaurant near you.
+          </p>
+        )}
+        {estimate !== null && estimate.delivers && (
+          <div className="arrives-box">
+            <strong>
+              ⚡ Arrives at about {estimate.arrivesAt} ({estimate.minutes} min)
+            </strong>
+            <span>Clock starts the moment payment goes through</span>
+          </div>
+        )}
 
         {payStatus.state === "failure" && (
           <p className="form-message error">{payStatus.message}</p>
