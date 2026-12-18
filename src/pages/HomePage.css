@@ -181,6 +181,12 @@
   font-weight: 700;
 }
 
+/* NEW (#71): the "Pick your address" list under the box */
+.address-choices {
+  width: 100%;
+  margin-top: 10px;
+}
+
 /* "📍 Delivering to NW1 8AH  Change" line */
 .delivering-to {
   margin: 16px 0 0;

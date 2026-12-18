@@ -76,6 +76,21 @@ body {
   color: var(--red);
 }
 
+/* NEW (#23): "📍 12 Camden High Street" pill top right; long addresses end in "..." */
+.nav-links .address-pill {
+  font: inherit;
+  cursor: pointer;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: 999px;
+  max-width: 220px;
+  white-space: nowrap; /* one line only */
+  overflow: hidden;
+  text-overflow: ellipsis; /* "12 Camden High Str..." */
+}
+
 /* Red "Sign up" button */
 .nav-links a.button {
   background: var(--red);
@@ -146,6 +161,10 @@ h1 {
   .nav-links {
     gap: 12px;
     font-size: 14px;
+  }
+  /* NEW (#23): shorter pill on a phone */
+  .nav-links .address-pill {
+    max-width: 140px;
   }
 }
 

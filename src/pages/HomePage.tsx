@@ -10,7 +10,12 @@ import type { ApiStatus } from "../api";
 import type { RestaurantCard } from "../types";
 import RestaurantTile from "../components/RestaurantTile";
 import LocationBar from "../components/LocationBar"; // NEW (#17)
-import { clearLocation, loadLocation, saveLocation } from "../location"; // NEW (#17)
+import {
+  clearLocation,
+  loadLocation,
+  LOCATION_CHANGED,
+  saveLocation,
+} from "../location"; // NEW (#17, #23)
 import type { DeliveryLocation } from "../location"; // NEW (#17)
 import "./HomePage.css"; // styles for the Home page and its tiles
 
@@ -26,6 +31,14 @@ function HomePage() {
   );
   // NEW (#17): ask for the browser location straight away only on a FIRST visit (no cookie)
   const [askOnOpen, setAskOnOpen] = useState(location === null);
+
+  // NEW (#23): the navbar's "📍 address" pill can forget the address from any page.
+  // Listen for that (the LOCATION_CHANGED event) and show the box to type a new one.
+  useEffect(() => {
+    const update = () => setLocation(loadLocation());
+    window.addEventListener(LOCATION_CHANGED, update);
+    return () => window.removeEventListener(LOCATION_CHANGED, update);
+  }, []);
 
   // Load the restaurants when the page opens, and again whenever the location changes.
   // With a location: only those that deliver there, nearest first (backend #17).
