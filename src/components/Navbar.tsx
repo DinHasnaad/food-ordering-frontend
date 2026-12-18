@@ -8,6 +8,7 @@ import { authFetch } from "../api";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext"; // NEW (#6)
 import Bell from "./Bell"; // NEW (#35)
+import { clearLocation, LOCATION_CHANGED, loadLocation } from "../location"; // NEW (#23)
 
 function Navbar() {
   // Who is logged in comes from AuthContext (shared by the whole app)
@@ -33,6 +34,15 @@ function Navbar() {
     loadName();
   }, [isLoggedIn]);
 
+  // NEW (#23): the delivery address, shown top right on every page ("📍 12 Camden High Street").
+  // It reloads whenever the address is saved or forgotten (the LOCATION_CHANGED event).
+  const [address, setAddress] = useState(() => loadLocation()?.label ?? "");
+  useEffect(() => {
+    const update = () => setAddress(loadLocation()?.label ?? "");
+    window.addEventListener(LOCATION_CHANGED, update);
+    return () => window.removeEventListener(LOCATION_CHANGED, update);
+  }, []);
+
   // Log out: forget the token, then go to Home
   async function handleLogOut() {
     await logOut();
@@ -52,6 +62,20 @@ function Navbar() {
       </Link>
 
       <div className="nav-links">
+        {/* NEW (#23): where the food is going; click to change it (Home shows the box) */}
+        {address && (
+          <button
+            type="button"
+            className="address-pill"
+            title={`Delivering to ${address}. Click to change.`}
+            onClick={() => {
+              clearLocation(); // forget it; Home shows the box to type a new one
+              navigate("/");
+            }}
+          >
+            📍 {address}
+          </button>
+        )}
         <Link to="/">Home</Link>
 
         {/* Ternary: show different links depending on whether someone is logged in */}

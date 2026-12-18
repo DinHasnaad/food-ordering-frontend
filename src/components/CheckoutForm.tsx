@@ -41,8 +41,18 @@ function samePostcode(first: string, second: string): boolean {
 // postcode, so we deliver there. The street and town from the profile are only used if the
 // profile is for the same postcode; otherwise those boxes start empty for them to fill in.
 // If the Home page has no postcode (e.g. "your location"), we use the profile as before.
+// NEW (#71, #23): if Home has an EXACT address (door number, street, town, postcode),
+// use it as it is (Rule D): it's the address shown top right, so checkout matches it.
 function startAddress(quote: CheckoutQuote) {
-  const homeLabel = loadLocation()?.label ?? "";
+  const saved = loadLocation();
+  if (saved?.address_line && saved.postcode) {
+    return {
+      postcode: saved.postcode,
+      address_line: saved.address_line,
+      city: saved.city ?? "",
+    }; // Rule D: the exact address from Home
+  }
+  const homeLabel = saved?.label ?? "";
   const profile = {
     postcode: quote.postcode ?? "",
     address_line: quote.address_line ?? "",
