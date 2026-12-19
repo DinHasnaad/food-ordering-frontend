@@ -1,0 +1,49 @@
+/* CancelOrder.css (#34): the Cancel order button and the "Cancelled" box */
+
+.cancel-order {
+  display: flex;
+  flex-wrap: wrap; /* on a phone the text goes under the button */
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* White button with a red border: clear, but quieter than the red Pay button */
+.cancel-button {
+  background: white;
+  color: var(--red);
+  border: 2px solid var(--red);
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cancel-button:hover {
+  background: var(--red-light);
+}
+
+.cancel-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.cancel-order .form-message {
+  width: 100%; /* the error goes on its own line */
+  margin: 0;
+}
+
+/* The box that replaces the countdown once an order is cancelled */
+.cancelled-box {
+  background: var(--red-light);
+  color: var(--red);
+  border-radius: 14px;
+  padding: 18px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.cancelled-box .big {
+  font-size: 22px;
+  margin-bottom: 6px;
+}

@@ -8,6 +8,8 @@
 //    The moment the Kafka status mover changes this order, the backend sends its id
 //    and the page loads both again, so the tick moves straight away without refreshing.
 //    It also reloads every 30 seconds, in case the live connection is down.
+// 4. NEW (#34): a Cancel order button (2-minute window, or very late); once cancelled,
+//    a red "Order cancelled" box with the refund replaces the countdown.
 // The Checkout page sends customers here straight after paying, with justPaid = true.
 
 import { useEffect, useState } from "react";
@@ -19,6 +21,7 @@ import type { OrderDetail, OrderNotification } from "../types";
 import Countdown from "../components/Countdown";
 import RateOrder from "../components/RateOrder"; // NEW (#38)
 import RestaurantRatingsBox from "../components/RestaurantRatingsBox"; // NEW (#38)
+import CancelOrder from "../components/CancelOrder"; // NEW (#34)
 import { statusBadge, toClock } from "../orderStatus";
 
 import "./OrderPage.css";
@@ -55,6 +58,8 @@ function OrderPage() {
   const [notifications, setNotifications] = useState<OrderNotification[]>([]);
   // NEW (#38): goes up by 1 after I rate, so the ratings box loads the new average
   const [ratingsKey, setRatingsKey] = useState(0);
+  // NEW (#34): goes up by 1 after a cancel, so the order loads again straight away
+  const [reloadKey, setReloadKey] = useState(0);
 
   // Load now, reload whenever the live stream says this order changed, and every
   // RELOAD_SECONDS as a back-up. Cleanup stops the timer and the stream when we leave.
@@ -90,7 +95,7 @@ function OrderPage() {
       clearInterval(timer);
       stopListening(); // stop listening to live changes when we leave the page
     };
-  }, [id]);
+  }, [id, reloadKey]); // NEW (#34): reloadKey changes -> load again
 
   if (order === null) {
     return (
@@ -113,6 +118,7 @@ function OrderPage() {
   // NEW (#32): Delivered is the LAST step, so once we reach it there is nothing
   // still "in progress": every step, Delivered too, gets a green tick
   const delivered = order.status === "delivered";
+  const cancelled = order.status === "cancelled"; // NEW (#34)
   // A step is done if it is before the current one, or if the order is delivered
   const isDone = (index: number) => index < stepNow || delivered;
   // The time under each step: the paid time, then the backend's estimates
@@ -140,7 +146,18 @@ function OrderPage() {
         {/* LEFT: the countdown and how it was worked out (only once paid) */}
         <section className="order-card countdown-card">
           <h2 className="countdown-title">⚡ SnackTrack countdown ⚡</h2>
-          {order.paid_at && order.estimated_delivery_at ? (
+          {/* NEW (#34): a cancelled order shows the refund instead of the countdown */}
+          {cancelled ? (
+            <div className="cancelled-box">
+              <div className="big">✕ Order cancelled</div>
+              {order.cancelled_at && (
+                <div>Cancelled at {toClock(order.cancelled_at)}</div>
+              )}
+              {order.payment_status === "refunded" && (
+                <div>{toPounds(order.breakup.total)} refunded to your card</div>
+              )}
+            </div>
+          ) : order.paid_at && order.estimated_delivery_at ? (
             <>
               {/* The ring AND the line under it ("Expected at", "Delivered at",
                   "Was due"), because both need to know the time right now */}
@@ -164,7 +181,7 @@ function OrderPage() {
           )}
 
           {/* NEW (#54): the recipe behind the countdown, in real minutes */}
-          {working && (
+          {working && !cancelled && (
             <div className="working">
               <div className="working-title">How we worked it out</div>
               <div className="working-row">
@@ -208,30 +225,43 @@ function OrderPage() {
               <span className={`badge ${badge.className}`}>● {badge.text}</span>
             </div>
 
-            {/* The 4 steps joined by a line that turns green as each step is done */}
-            <ol className="order-steps">
-              {STEPS.map((step, index) => (
-                // done = finished (green tick), current = the step we're on now
-                <li
-                  key={step.status}
-                  className={
-                    isDone(index) ? "done" : index === stepNow ? "current" : ""
-                  }
-                >
-                  <span className="step-dot">
-                    {isDone(index) ? "✓" : step.icon}
-                  </span>
-                  <span className="step-label">{step.label}</span>
-                  <span className="step-time">{stepTimes[index]}</span>
-                </li>
-              ))}
-            </ol>
+            {/* The 4 steps joined by a line that turns green as each step is done.
+                NEW (#34): hidden once cancelled (the order stops moving) */}
+            {!cancelled && (
+              <ol className="order-steps">
+                {STEPS.map((step, index) => (
+                  // done = finished (green tick), current = the step we're on now
+                  <li
+                    key={step.status}
+                    className={
+                      isDone(index)
+                        ? "done"
+                        : index === stepNow
+                          ? "current"
+                          : ""
+                    }
+                  >
+                    <span className="step-dot">
+                      {isDone(index) ? "✓" : step.icon}
+                    </span>
+                    <span className="step-label">{step.label}</span>
+                    <span className="step-time">{stepTimes[index]}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
 
             {/* NEW (#35): the newest bell message, written to MongoDB by the Kafka
                 notification consumer */}
             {notifications.length > 0 && (
               <div className="bell-message">🔔 {notifications[0].message}</div>
             )}
+
+            {/* NEW (#34): shows itself only when the backend says a cancel is allowed */}
+            <CancelOrder
+              order={order}
+              onCancelled={() => setReloadKey(reloadKey + 1)}
+            />
           </section>
 
           <div className="order-bottom">

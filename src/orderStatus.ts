@@ -1,6 +1,7 @@
 // orderStatus.ts (#33, #54)
 // Small shared helpers for showing an order's status and times.
 // Used by the My orders page and the order page.
+// NEW (#34): "Cancelled" badge (the "Refunded" badge is shown next to it).
 
 import type { OrderDetail, OrderSummary } from "./types";
 
@@ -24,6 +25,8 @@ export function statusBadge(order: OrderSummary | OrderDetail): {
       return { text: "Out for delivery", className: "badge-blue" };
     case "delivered":
       return { text: "Delivered", className: "badge-green" };
+    case "cancelled": // NEW (#34)
+      return { text: "Cancelled", className: "badge-red" };
     default:
       return { text: order.status, className: "badge-grey" };
   }

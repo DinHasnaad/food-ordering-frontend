@@ -87,6 +87,7 @@ function MyOrdersPage() {
                     {/* Arrival time (the PROMISED time, #54), only for orders on their way */}
                     {order.promised_at &&
                       order.status !== "delivered" &&
+                      order.status !== "cancelled" && // NEW (#34)
                       ` · arriving ~${toClock(order.promised_at)}`}
                   </div>
                   {/* NEW (#38): a delivered order shows my stars, or asks for a rating
@@ -101,7 +102,15 @@ function MyOrdersPage() {
                       <div className="rate-link">★ Rate this order</div>
                     ))}
                 </div>
-                <span className={`badge ${badge.className}`}>{badge.text}</span>
+                <span className="badges">
+                  <span className={`badge ${badge.className}`}>
+                    {badge.text}
+                  </span>
+                  {/* NEW (#34): the money went back to the card */}
+                  {order.payment_status === "refunded" && (
+                    <span className="badge badge-blue">Refunded</span>
+                  )}
+                </span>
                 <span className="orders-total">{toPounds(order.total)}</span>
               </Link>
             );
