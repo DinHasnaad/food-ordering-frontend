@@ -148,8 +148,8 @@ export type OrderItem = {
 export type OrderDetail = {
   id: number;
   order_number: string;
-  status: string; // "pending", "paid", "preparing", "out_for_delivery", "delivered"
-  payment_status: string | null; // "pending", "succeeded" or "failed"
+  status: string; // "pending", "paid", "preparing", "out_for_delivery", "delivered", "cancelled"
+  payment_status: string | null; // "pending", "succeeded", "failed" or "refunded"
   restaurant_id: number; // NEW (#38): for the restaurant's ratings box
   restaurant_name: string;
   items: OrderItem[];
@@ -166,6 +166,10 @@ export type OrderDetail = {
   pickup_at: string | null; // when the rider should collect it
   server_time: string; // the backend's clock, to correct a wrong laptop clock
   working: DeliveryWorking | null; // NEW (#54): "How we worked it out"; null until paid
+  // NEW (#34): cancel and refund
+  can_cancel: boolean; // true = show the Cancel order button
+  cancel_until: string | null; // when the 2-minute cancel window ends
+  cancelled_at: string | null; // null = not cancelled
 };
 
 // NEW (#54): the "How we worked it out" box under the countdown (backend: DeliveryWorking)

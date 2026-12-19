@@ -47,3 +47,11 @@
   font-size: 14px;
   margin-top: 4px;
 }
+
+/* NEW (#34): "Cancelled" and "Refunded" side by side (one under the other on a phone) */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
