@@ -53,6 +53,12 @@ export type RestaurantMenu = {
   rating_count: number; // NEW (#38)
 };
 
+// NEW (#36): one search result = a restaurant card + the dishes that matched
+// (backend: SearchResult, GET /api/restaurants/search?q=...). [] = the restaurant itself matched.
+export type SearchResult = RestaurantCard & {
+  matching_dishes: string[];
+};
+
 // One restaurant in the Home page list (backend: RestaurantCard, GET /api/restaurants)
 export type RestaurantCard = {
   id: number;

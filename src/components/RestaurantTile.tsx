@@ -13,9 +13,12 @@ import { cuisineEmoji } from "../cuisineEmoji";
 
 type RestaurantTileProps = {
   restaurant: RestaurantCard;
+  // NEW (#36): search results pass the dishes that matched; the Home list passes nothing
+  // ("?" = optional, so the old <RestaurantTile restaurant={...} /> still works)
+  matchingDishes?: string[];
 };
 
-function RestaurantTile({ restaurant }: RestaurantTileProps) {
+function RestaurantTile({ restaurant, matchingDishes }: RestaurantTileProps) {
   return (
     // "closed" class fades the tile a little when the restaurant is closed
     <Link
@@ -41,6 +44,11 @@ function RestaurantTile({ restaurant }: RestaurantTileProps) {
         />
       </div>
       <p className="muted">{restaurant.description ?? restaurant.cuisine}</p>
+
+      {/* NEW (#36): which dishes matched the search, e.g. "🔎 Chicken Tikka Wrap" */}
+      {matchingDishes && matchingDishes.length > 0 && (
+        <p className="tile-matches">🔎 {matchingDishes.join(", ")}</p>
+      )}
 
       {/* NEW (#72): delivery time, only when we know where the customer is.
           Quick ones (20 min or less) get the red ⚡ tag; slower ones say so honestly. */}

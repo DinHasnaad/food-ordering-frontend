@@ -266,3 +266,44 @@
   align-items: center;
   gap: 8px;
 }
+
+/* NEW (#36): the search box in the hero: a wide box with a red Search button on its right */
+.hero-search {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0 8px;
+}
+
+.hero-search input {
+  flex: 1; /* take all the space the button does not need */
+  min-width: 0; /* let the box shrink on small phones instead of pushing the button out */
+  padding: 12px 14px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 1rem;
+}
+
+/* NEW (#36): the "Results for ..." part */
+.search-results {
+  margin-top: 8px;
+}
+
+/* NEW (#36): the dishes that matched the search, under the tile details */
+.tile-matches {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  color: #444;
+}
+
+/* NEW (#36): the shared .btn-primary is full width (for forms); here it sits next to the box */
+.hero-search .btn-primary {
+  width: auto;
+  margin-top: 0;
+  padding: 12px 20px;
+}
+
+/* NEW (#36): a grid column will not shrink below its widest content by default, which
+   pushed the Search button out of the hero box on phones. min-width: 0 lets it shrink. */
+.hero-text {
+  min-width: 0;
+}
