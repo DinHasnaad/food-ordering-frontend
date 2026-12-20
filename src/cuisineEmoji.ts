@@ -15,6 +15,27 @@ export const CUISINE_EMOJI: Record<string, string> = {
   Desserts: "🧇",
   Bagels: "🥯",
   Pizza: "🍕",
+  // NEW: cuisines of the 20 extra restaurants (backend data migration "add 20 more restaurants")
+  Turkish: "🫓",
+  Japanese: "🍣",
+  Caribbean: "🌶️",
+  Mexican: "🌮",
+  Korean: "🌭",
+  Chinese: "🥡",
+  Portuguese: "🥧",
+  Polish: "🥟",
+  Greek: "🫒",
+  Vietnamese: "🥖",
+  Lebanese: "🧆",
+  American: "🍔",
+  French: "🥞",
+  Thai: "🥢",
+  Nigerian: "🍛",
+  Brazilian: "🥥",
+  Spanish: "🥘",
+  Moroccan: "🫖",
+  "Bubble tea": "🧋",
+  British: "🐟",
 };
 
 // The emoji for a cuisine, or ⚡ for a cuisine that isn't in the list yet
