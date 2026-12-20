@@ -1,5 +1,7 @@
 // HomePage.tsx
 // The Home page: a short welcome, cuisine filter buttons, and every restaurant as a tile.
+// NEW (screenshot 01): the welcome is now a "hero" box: heading and text on the left,
+// 4 feature cards on the right; the cuisine buttons have emoji.
 // Loads GET /api/restaurants (no login needed). Open restaurants come first (backend #28).
 // NEW (#17): asks where to deliver (browser location or postcode), remembers it
 // in a cookie for 30 days, then shows only restaurants that deliver there, nearest first.
@@ -9,15 +11,35 @@ import { getJson } from "../api";
 import type { ApiStatus } from "../api";
 import type { RestaurantCard } from "../types";
 import RestaurantTile from "../components/RestaurantTile";
+import { cuisineEmoji } from "../cuisineEmoji"; // NEW: the same emoji as the tiles
 import LocationBar from "../components/LocationBar"; // NEW (#17)
-import {
-  clearLocation,
-  loadLocation,
-  LOCATION_CHANGED,
-  saveLocation,
-} from "../location"; // NEW (#17, #23)
+import { loadLocation, LOCATION_CHANGED, saveLocation } from "../location"; // NEW (#17, #23)
 import type { DeliveryLocation } from "../location"; // NEW (#17)
 import "./HomePage.css"; // styles for the Home page and its tiles
+
+// NEW (screenshot 01): the 4 feature cards in the hero box, in this order
+const FEATURES = [
+  {
+    icon: "⚡",
+    title: "Live countdown",
+    text: "Prep time + pickup + ride, worked out for every order.",
+  },
+  {
+    icon: "🥜",
+    title: "Allergy filters",
+    text: "Hide dishes with any of the 14 UK allergens.",
+  },
+  {
+    icon: "🌱",
+    title: "Veg, vegan, halal, non-halal",
+    text: "Clear labels and filters on every dish.",
+  },
+  {
+    icon: "⚡",
+    title: "Snacks only, no waiting",
+    text: "We only list food that is ready in 10 min or less.",
+  },
+];
 
 function HomePage() {
   const [status, setStatus] = useState<ApiStatus>({ state: "loading" });
@@ -30,7 +52,7 @@ function HomePage() {
     loadLocation(),
   );
   // NEW (#17): ask for the browser location straight away only on a FIRST visit (no cookie)
-  const [askOnOpen, setAskOnOpen] = useState(location === null);
+  const [askOnOpen] = useState(location === null);
 
   // NEW (#23): the navbar's "📍 address" pill can forget the address from any page.
   // Listen for that (the LOCATION_CHANGED event) and show the box to type a new one.
@@ -64,13 +86,6 @@ function HomePage() {
     setCuisine("All"); // the new list may not have the cuisine that was picked
   }
 
-  // NEW (#17): "Change" pressed: forget the location and show the LocationBar again
-  function handleChange() {
-    clearLocation();
-    setLocation(null);
-    setAskOnOpen(false); // don't pop up the browser question again, let them choose
-  }
-
   // The filter buttons: "All" plus each cuisine once.
   // new Set(...) removes duplicates; [...] turns it back into a normal array.
   const cuisines = ["All", ...new Set(restaurants.map((r) => r.cuisine))];
@@ -86,32 +101,47 @@ function HomePage() {
 
   return (
     <main className="page">
-      {/* Short welcome: kept small so the restaurants are visible at first sight */}
+      {/* NEW (screenshot 01): the hero box. Left = what SnackTrack is,
+          right = 4 feature cards (under the text on a phone) */}
       <section className="home-hero">
-        <span className="tag tag-time">
-          ⚡ Every dish ready in 10 minutes or less
-        </span>
-        <h1>
-          Hungry now? Snacks, drinks and quick bites at your door in ~20 min.
-        </h1>
-        <p className="muted">
-          No account needed to look around. You log in only when you check out.
-        </p>
+        <div className="hero-text">
+          <span className="tag tag-time">
+            ⚡ Every dish ready in 10 minutes or less
+          </span>
+          <h1>
+            Hungry now? Snacks, drinks and quick bites at your door in ~20 min.
+          </h1>
+          <p className="hero-intro">
+            SnackTrack only lists food that is fast to make: crisps, cold
+            drinks, wraps, toasties, noodle pots and more. Watch a live
+            countdown until it arrives.
+          </p>
+          <p className="muted small">
+            No account needed to look around. You log in only when you check
+            out.
+          </p>
+        </div>
+
+        <div className="feature-grid">
+          {FEATURES.map((feature) => (
+            <div key={feature.title} className="feature-card">
+              <span className="feature-icon">{feature.icon}</span>
+              <h3>{feature.title}</h3>
+              <p className="muted">{feature.text}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
-      {/* NEW (#17): no location yet -> ask for one. Otherwise one short line with "Change". */}
-      {location === null ? (
+      {/* NEW (#17): no location yet -> ask for one.
+          Once we have one, the navbar's 📍 pill shows it on every page (#23), so the
+          Home page no longer repeats it (screenshot 01). */}
+      {location === null && (
         <LocationBar onFound={handleFound} askOnOpen={askOnOpen} />
-      ) : (
-        <p className="delivering-to">
-          📍 Delivering to <strong>{location.label}</strong>{" "}
-          <button type="button" className="link-button" onClick={handleChange}>
-            Change
-          </button>
-        </p>
       )}
 
-      {/* Cuisine filter buttons. The pressed one gets the "active" class (dark). */}
+      {/* Cuisine filter buttons. The pressed one gets the "active" class (dark).
+          NEW: each cuisine has its emoji in front ("All" has none) */}
       <div className="cuisine-filters">
         {cuisines.map((name) => (
           <button
@@ -119,14 +149,23 @@ function HomePage() {
             className={name === cuisine ? "chip active" : "chip"}
             onClick={() => setCuisine(name)}
           >
-            {name}
+            {name === "All" ? name : `${cuisineEmoji(name)} ${name}`}
           </button>
         ))}
       </div>
 
       <div className="home-heading">
-        <h2>{location ? "Restaurants near you" : "Restaurants"}</h2>
-        <span className="muted">{openCount} open now</span>
+        {/* NEW: "Restaurants near IG1 4SF" when we know the postcode */}
+        <h2>
+          {location
+            ? `Restaurants near ${location.postcode ?? "you"}`
+            : "Restaurants"}
+        </h2>
+        {/* NEW: say how the list is sorted (backend #17, #28, #72) */}
+        <span className="muted">
+          {openCount} open now ·{" "}
+          {location ? "quickest and nearest first" : "open first"}
+        </span>
       </div>
 
       {/* Loading / error / nothing found / the tiles */}

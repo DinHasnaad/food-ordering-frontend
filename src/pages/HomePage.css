@@ -1,22 +1,84 @@
 /* HomePage.css
    Styles for the Home page and its restaurant tiles (frontend #2). */
 
-/* White welcome box at the top */
+/* White welcome box ("hero") at the top.
+   NEW (screenshot 01): two columns: the text on the left (wider),
+   the 4 feature cards on the right. A soft cream glow in the bottom-right corner. */
 .home-hero {
-  background: white;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 28px;
+  align-items: center;
+  background: linear-gradient(135deg, white 60%, #fdeee4);
   border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 20px 24px;
+  border-radius: 22px;
+  padding: 28px 32px;
 }
 
 .home-hero h1 {
-  margin: 10px 0 6px;
-  font-size: 30px;
-  line-height: 1.2;
+  margin: 14px 0 10px;
+  font-size: 34px;
+  line-height: 1.15;
 }
 
 .home-hero p {
+  margin: 0 0 10px;
+}
+
+/* The longer sentence under the heading: a little bigger than normal muted text */
+.hero-intro {
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+/* NEW: the 4 feature cards, 2 by 2 */
+.feature-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.feature-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.feature-icon {
+  font-size: 28px;
+}
+
+.feature-card h3 {
+  margin: 6px 0 4px;
+  font-size: 17px;
+}
+
+.feature-card p {
   margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* Phones and small laptops: the cards go UNDER the text */
+@media (max-width: 900px) {
+  .home-hero {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+
+  .home-hero h1 {
+    font-size: 26px;
+  }
+}
+
+/* Phones: hide the 4 feature cards, so the restaurants are visible sooner
+   ("show only what the customer needs at first sight") */
+@media (max-width: 600px) {
+  .feature-grid {
+    display: none;
+  }
 }
 
 /* Row of cuisine buttons; wraps onto a new line if there are many */

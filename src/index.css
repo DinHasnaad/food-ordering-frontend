@@ -498,3 +498,16 @@ h1 {
   background: #f0ebe6;
   color: var(--muted);
 }
+
+/* ---------- NEW (screenshot 01): footer on every page ---------- */
+.site-footer {
+  display: flex;
+  flex-wrap: wrap; /* on a phone the parts go onto more lines */
+  gap: 8px 28px;
+  max-width: 1100px;
+  margin: 40px auto 0;
+  padding: 20px 24px 28px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
