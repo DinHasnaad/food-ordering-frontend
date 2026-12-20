@@ -6,22 +6,10 @@
 import { Link } from "react-router-dom";
 import type { RestaurantCard } from "../types";
 import RatingBadge from "./RatingBadge"; // NEW (#38)
+import { cuisineEmoji } from "../cuisineEmoji";
 
-// A placeholder emoji for each cuisine, used until restaurants upload photos
-const PLACEHOLDER: Record<string, string> = {
-  Wraps: "🌯",
-  "Crisps and snacks": "🥔",
-  Toasties: "🥪",
-  Noodles: "🍜",
-  Drinks: "🧃",
-  Smoothies: "🍓",
-  // NEW (#72): the Ilford restaurants
-  Grill: "🍢",
-  "Street food": "🥙",
-  Desserts: "🧇",
-  Bagels: "🥯",
-  Pizza: "🍕",
-};
+// The placeholder emoji for each cuisine now lives in cuisineEmoji.ts (shared with the
+// cuisine buttons on the Home page)
 
 type RestaurantTileProps = {
   restaurant: RestaurantCard;
@@ -40,7 +28,7 @@ function RestaurantTile({ restaurant }: RestaurantTileProps) {
         {restaurant.photo_url ? (
           <img src={restaurant.photo_url} alt={restaurant.name} />
         ) : (
-          <span>{PLACEHOLDER[restaurant.cuisine] ?? "⚡"}</span>
+          <span>{cuisineEmoji(restaurant.cuisine)}</span>
         )}
       </div>
 

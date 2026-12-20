@@ -13,6 +13,7 @@ import CartPage from "./pages/CartPage"; // NEW (#6)
 import CheckoutPage from "./pages/CheckoutPage"; // NEW (#7)
 import MyOrdersPage from "./pages/MyOrdersPage"; // NEW (#33)
 import OrderPage from "./pages/OrderPage"; // NEW (#33, #54)
+import Footer from "./components/Footer"; // NEW (screenshot 01)
 
 function App() {
   return (
@@ -74,6 +75,9 @@ function App() {
           }
         />
       </Routes>
+
+      {/* NEW: the footer sits OUTSIDE <Routes> too, so it shows on every page */}
+      <Footer />
     </BrowserRouter>
   );
 }
