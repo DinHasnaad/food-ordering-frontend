@@ -241,3 +241,10 @@ export type RestaurantRatings = {
   count: number;
   by_stars: Record<string, number>; // { "5": 20, "4": 6, ... } (JSON keys are text)
 };
+
+// NEW (RAG step R4): the assistant's reply (backend: ChatOut, POST /api/assistant/chat)
+export type AssistantReply = {
+  answer: string; // e.g. "Yes, you can cancel within 2 minutes of paying..."
+  sources: string[]; // where the facts came from, e.g. "cancel-and-refunds.md > Cancelling"
+  tools_used: string[]; // which tools the agent chose, e.g. ["find_dishes", "search_policies"]
+};

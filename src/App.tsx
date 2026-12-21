@@ -14,6 +14,7 @@ import CheckoutPage from "./pages/CheckoutPage"; // NEW (#7)
 import MyOrdersPage from "./pages/MyOrdersPage"; // NEW (#33)
 import OrderPage from "./pages/OrderPage"; // NEW (#33, #54)
 import Footer from "./components/Footer"; // NEW (screenshot 01)
+import AskSnackTrack from "./components/AskSnackTrack"; // NEW (RAG step R4)
 
 function App() {
   return (
@@ -78,6 +79,10 @@ function App() {
 
       {/* NEW: the footer sits OUTSIDE <Routes> too, so it shows on every page */}
       <Footer />
+
+      {/* NEW (RAG step R4): the chat button, outside <Routes> so it is on every page
+          and the chat stays open when the customer moves to another page */}
+      <AskSnackTrack />
     </BrowserRouter>
   );
 }
