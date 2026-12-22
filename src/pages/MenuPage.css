@@ -9,17 +9,112 @@
   text-decoration: none;
 }
 
-/* White card at the top with the restaurant's name and details */
+/* White card at the top with the restaurant's name and details.
+   CHANGED (screenshot 02): 3 columns = picture | details | latest review */
 .restaurant-head {
+  display: flex;
+  gap: 22px;
+  align-items: center;
   background: white;
   border: 1px solid var(--line);
   border-radius: 18px;
-  padding: 20px 24px;
+  padding: 20px;
   margin-bottom: 8px;
 }
 
 .restaurant-head h1 {
+  margin: 0 0 6px;
+  font-size: 30px;
+}
+
+/* NEW: the 120px picture on the left (photo-pink colour from index.css) */
+.head-photo {
+  flex: 0 0 120px;
+  height: 120px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  font-size: 62px;
+  overflow: hidden;
+}
+
+.head-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* NEW: the middle column takes the rest of the width */
+.head-details {
+  flex: 1;
+}
+
+/* "★ 4.6 (212 ratings) · Wraps, sides, cold drinks · 0.8 mi away · Delivery £1.49" */
+.head-line {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+/* the gold "★ 4.6" */
+.stars {
+  color: #e0a100;
+  font-weight: 800;
+}
+
+/* "⚡ Dishes ready in 5–8 min", "☪ Halal kitchen", "● Open until 23:00" */
+.head-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* address + "Opening hours", small, under the tags */
+.head-extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.head-extra .opening-hours {
+  margin-top: 0;
+}
+
+/* NEW: the latest review box on the right, on cream */
+.latest-review {
+  flex: 0 0 260px;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 18px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.latest-review p {
   margin: 0 0 4px;
+}
+
+/* Phones and small laptops: picture and details side by side, the review underneath */
+@media (max-width: 800px) {
+  .restaurant-head {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .head-photo {
+    flex-basis: 72px;
+    height: 72px;
+    font-size: 38px;
+  }
+  .restaurant-head h1 {
+    font-size: 24px;
+  }
+  .latest-review {
+    flex-basis: 100%;
+  }
 }
 
 /* Grid of dish cards: as many 380px columns as fit (2 on a laptop, 1 on a phone) */
@@ -51,8 +146,7 @@
   display: grid;
   place-items: center;
   border-radius: 14px;
-  background: var(--red-light);
-  font-size: 48px;
+  font-size: 48px; /* CHANGED: the colour comes from photo-pink, photo-green, ... (index.css) */
   overflow: hidden;
 }
 
@@ -110,13 +204,28 @@
   color: var(--ink);
 }
 
-/* Bottom row: "Not available" on the left, Add button on the right */
+/* Bottom row: sizes (or the price on a compact card) on the left, Add button on the right */
 .dish-bottom {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
   gap: 10px;
   margin-top: auto; /* push this row to the bottom of the card */
+}
+
+/* NEW (menu polish): space between one section's cards and the next heading */
+.menu-dishes section {
+  margin-bottom: 22px;
+}
+
+/* NEW: margin-left auto pushes the Add button to the right end */
+.dish-bottom .btn-add {
+  margin-left: auto;
+}
+
+/* NEW: a red line round a card when the mouse is over it (screenshot 02) */
+.dish-card:hover {
+  border-color: var(--red);
 }
 
 .sold-out-text {
@@ -186,20 +295,22 @@
 }
 
 /* ---------- Sizes and allergens (#3) ---------- */
-/* Row of size buttons, e.g. Small / Medium / Large */
+/* Row of size buttons, e.g. [Regular £5.49 | Large £6.99].
+   CHANGED (screenshot 02): the buttons are JOINED in one rounded box */
 .size-picker {
-  display: flex;
-  gap: 6px;
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden; /* cut the buttons' corners to the box's round corners */
 }
 
 .size {
   background: white;
-  border: 1px solid var(--line);
-  border-radius: 999px; /* rounded "pill" */
-  padding: 4px 12px;
+  border: none;
+  padding: 6px 12px;
   font: inherit;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
 }
 
@@ -210,10 +321,52 @@
   border-color: var(--ink);
 }
 
-/* "Contains: milk, eggs" in small text */
+/* "Contains: milk, eggs" in small text.
+   CHANGED (screenshot 02): the allergen names in red, so they are easy to spot */
 .allergens {
   font-size: 13px;
   color: var(--muted);
+}
+
+.allergens b {
+  color: var(--red);
+}
+
+/* ---------- Compact cards: starters, desserts, drinks (menu polish) ---------- */
+/* 4 small cards in a row on a laptop (as many 190px columns as fit) */
+.dish-grid.compact {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
+/* picture on TOP instead of on the left */
+.dish-card.compact {
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.dish-card.compact .dish-photo {
+  flex-basis: auto;
+  height: 90px;
+  font-size: 44px;
+}
+
+.dish-card.compact .dish-top h3 {
+  font-size: 16px;
+}
+
+/* the description is left out to keep the small card short */
+.dish-card.compact .dish-body > p.muted {
+  display: none;
+}
+
+/* the round red "+" button */
+.dish-card.compact .btn-add {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 12px;
+  font-size: 20px;
 }
 
 /* ---------- Add to cart (#6) ---------- */
@@ -234,10 +387,15 @@
   margin-top: 16px;
 }
 
-/* The white "Filter dishes" card. "sticky" keeps it in view while scrolling the dishes. */
+/* NEW (#9): the left column (filter panel + Jump to), one card under the other */
+.menu-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* The white "Filter dishes" card */
 .filter-panel {
-  position: sticky;
-  top: 16px;
   background: white;
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -299,6 +457,28 @@
   font-size: 13px;
 }
 
+/* NEW (#9): the "Jump to" card: one link per section, e.g. "Drinks (2)" */
+.jump-to {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px 16px;
+}
+
+.jump-to .filter-label {
+  margin-top: 0;
+}
+
+.jump-to .link-button {
+  padding: 0;
+  color: var(--ink);
+  font-weight: 700;
+}
+
 /* The dishes column: the section headings start at the top, level with the panel */
 .menu-dishes h2:first-child,
 .menu-dishes section:first-child h2 {
@@ -310,12 +490,21 @@
   .menu-layout {
     grid-template-columns: 1fr;
   }
-  .filter-panel {
-    position: static;
+  /* on a phone the dishes are right under the panel, so "Jump to" isn't needed */
+  .jump-to {
+    display: none;
   }
   /* allergens in 2 columns, so the dishes start higher up the screen */
   .allergen-list {
     display: grid;
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Phones: 2 small cards in a row */
+@media (max-width: 600px) {
+  .dish-grid.compact {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
   }
 }

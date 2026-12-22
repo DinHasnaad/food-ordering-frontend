@@ -9,7 +9,7 @@ import { Link } from "react-router-dom";
 import { getJson } from "../api";
 import type { ReadyFastDish } from "../types";
 import type { DeliveryLocation } from "../location";
-import { dishEmoji, prepLabel } from "../dishLabels";
+import { dishEmoji, photoColour, prepLabel } from "../dishLabels";
 
 type ReadyFastRowProps = {
   location: DeliveryLocation | null; // null = we don't know where the customer is yet
@@ -53,7 +53,9 @@ function ReadyFastRow({ location }: ReadyFastRowProps) {
             to={`/restaurants/${dish.restaurant_id}`}
             className="ready-fast-card"
           >
-            <div className="ready-fast-photo">{dishEmoji(dish.section)}</div>
+            <div className={`ready-fast-photo ${photoColour(dish.id)}`}>
+              {dishEmoji(dish.name, dish.section)}
+            </div>
             <h3>{dish.name}</h3>
             <p className="muted">
               {dish.restaurant_name}

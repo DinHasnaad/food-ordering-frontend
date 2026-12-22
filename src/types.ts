@@ -51,6 +51,17 @@ export type RestaurantMenu = {
   sections: MenuSection[];
   rating_average: number | null; // NEW (#38): e.g. 4.3; null = no ratings yet ("New")
   rating_count: number; // NEW (#38)
+  // NEW (menu header, screenshot 02)
+  description: string | null; // e.g. "Grilled wraps, ready in minutes"
+  photo_url: string | null; // null = show the cuisine emoji
+  distance_miles: number | null; // null = we don't know where the customer is
+  latest_review: LatestReview | null; // null = no written reviews yet
+};
+
+// NEW (menu header): the newest written review (backend: LatestReview)
+export type LatestReview = {
+  stars: number; // 1 to 5
+  comment: string;
 };
 
 // NEW (#36): one search result = a restaurant card + the dishes that matched
