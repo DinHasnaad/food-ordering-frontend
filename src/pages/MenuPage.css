@@ -224,17 +224,98 @@
   font-weight: 700;
 }
 
-/* ---------- Diet and halal filters (#37) ---------- */
-/* The two rows of filter buttons under the restaurant card */
-.menu-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px; /* 8px between rows, 24px between the two groups */
-  margin: 16px 0 4px;
+/* ---------- Filter panel (#37 diet/halal, #9 free from) ---------- */
+/* NEW (#9, screenshot 02): laptop = a 230px filter panel on the left, dishes on the right */
+.menu-layout {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 22px;
+  align-items: start;
+  margin-top: 16px;
 }
 
+/* The white "Filter dishes" card. "sticky" keeps it in view while scrolling the dishes. */
+.filter-panel {
+  position: sticky;
+  top: 16px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+}
+
+.filter-panel h3 {
+  margin: 0 0 6px;
+}
+
+/* "Diet", "Halal", "Free from (allergens)" */
+.filter-label {
+  margin: 12px 0 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+/* The chip buttons, smaller than the Home page ones so they fit the panel */
 .filter-row {
   display: flex;
   flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filter-row .chip {
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+/* One allergen per line: tick box + name */
+.allergen-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.allergen-option {
+  display: flex;
+  align-items: center;
   gap: 8px;
+  cursor: pointer;
+}
+
+.allergen-option input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--red);
+}
+
+/* "Showing 8 of 9 dishes", under a thin line */
+.filter-count {
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+/* The dishes column: the section headings start at the top, level with the panel */
+.menu-dishes h2:first-child,
+.menu-dishes section:first-child h2 {
+  margin-top: 0;
+}
+
+/* Phones and small laptops: the panel goes ABOVE the dishes and stops being sticky */
+@media (max-width: 800px) {
+  .menu-layout {
+    grid-template-columns: 1fr;
+  }
+  .filter-panel {
+    position: static;
+  }
+  /* allergens in 2 columns, so the dishes start higher up the screen */
+  .allergen-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
 }
