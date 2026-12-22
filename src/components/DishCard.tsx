@@ -8,15 +8,9 @@ import { useLocation, useNavigate } from "react-router-dom"; // NEW (#6)
 import type { MenuItem } from "../types";
 import { useAuth } from "../context/AuthContext"; // NEW (#6)
 import { savePendingAdd, useCart } from "../context/CartContext"; // NEW (#6)
-
-// A placeholder emoji for each section, used when a dish has no photo yet
-// (photos come later, when owners upload them to S3).
-const PLACEHOLDER: Record<string, string> = {
-  Starters: "🍟",
-  Mains: "🌯",
-  Desserts: "🍪",
-  Drinks: "🥤",
-};
+// NEW (#42): the placeholder emoji and the "Ready now" / "5 min" text now live in
+// dishLabels.ts, because the Home page's "Ready fast near you" row uses them too
+import { dishEmoji, prepLabel } from "../dishLabels";
 
 // Turns a number into pounds, e.g. 5.5 -> "£5.50"
 function toPounds(price: number): string {
@@ -93,7 +87,7 @@ function DishCard({ dish, restaurantOpen }: DishCardProps) {
         {dish.photo_url ? (
           <img src={dish.photo_url} alt={dish.name} />
         ) : (
-          <span>{PLACEHOLDER[dish.section] ?? "⚡"}</span>
+          <span>{dishEmoji(dish.section)}</span>
         )}
       </div>
 
@@ -127,8 +121,7 @@ function DishCard({ dish, restaurantOpen }: DishCardProps) {
         <div className="dish-tags">
           {/* Prep time: 0 minutes means it's ready to grab (crisps, cans) */}
           <span className="tag tag-time">
-            ⚡{" "}
-            {dish.prep_minutes === 0 ? "Ready now" : `${dish.prep_minutes} min`}
+            ⚡ {prepLabel(dish.prep_minutes)}
           </span>
 
           {/* Diet badge: always one of the three */}
