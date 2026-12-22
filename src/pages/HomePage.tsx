@@ -6,6 +6,7 @@
 // Search is pressed, from GET /api/restaurants/search; they replace the restaurant list
 // until the search is cleared.
 // Loads GET /api/restaurants (no login needed). Open restaurants come first (backend #28).
+// NEW (#42): a "Ready fast near you" row of the 5 quickest dishes, above the restaurants.
 // NEW (#17): asks where to deliver (browser location or postcode), remembers it
 // in a cookie for 30 days, then shows only restaurants that deliver there, nearest first.
 
@@ -14,6 +15,7 @@ import { getJson } from "../api";
 import type { ApiStatus } from "../api";
 import type { RestaurantCard, SearchResult } from "../types";
 import RestaurantTile from "../components/RestaurantTile";
+import ReadyFastRow from "../components/ReadyFastRow"; // NEW (#42)
 import { cuisineEmoji } from "../cuisineEmoji"; // NEW: the same emoji as the tiles
 import LocationBar from "../components/LocationBar"; // NEW (#17)
 import { loadLocation, LOCATION_CHANGED, saveLocation } from "../location"; // NEW (#17, #23)
@@ -266,6 +268,9 @@ function HomePage() {
               </button>
             ))}
           </div>
+
+          {/* NEW (#42): the 5 quickest dishes nearby (hidden when there are none) */}
+          <ReadyFastRow location={location} />
 
           <div className="home-heading">
             {/* NEW: "Restaurants near IG1 4SF" when we know the postcode */}

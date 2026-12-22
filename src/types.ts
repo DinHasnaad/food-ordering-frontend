@@ -248,3 +248,17 @@ export type AssistantReply = {
   sources: string[]; // where the facts came from, e.g. "cancel-and-refunds.md > Cancelling"
   tools_used: string[]; // which tools the agent chose, e.g. ["find_dishes", "search_policies"]
 };
+
+// NEW (#42): one dish in the Home page "Ready fast near you" row
+// (backend: ReadyFastDish, GET /api/restaurants/ready-fast)
+export type ReadyFastDish = {
+  id: number;
+  name: string;
+  section: string; // picks the placeholder emoji
+  price: number;
+  prep_minutes: number; // 0 = ready now
+  diet_type: "vegetarian" | "vegan" | "non_veg";
+  halal_status: "halal" | "non_halal" | "not_applicable";
+  restaurant_id: number;
+  restaurant_name: string;
+};

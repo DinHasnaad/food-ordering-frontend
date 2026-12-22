@@ -204,6 +204,88 @@
   }
 }
 
+/* ---------- "Ready fast near you" row (#42) ---------- */
+.ready-fast {
+  margin-bottom: 8px;
+}
+
+/* 5 dishes side by side on a laptop; fewer per row on smaller screens */
+.ready-fast-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+}
+
+/* One dish (a link to its restaurant's menu) */
+.ready-fast-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 10px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.ready-fast-card:hover {
+  border-color: var(--red);
+}
+
+.ready-fast-photo {
+  height: 100px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--red-light);
+  font-size: 46px;
+}
+
+.ready-fast-card h3 {
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+
+.ready-fast-card p {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* the small "Non-halal" tag after the restaurant name */
+.ready-fast-card p .tag {
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-size: 11px;
+}
+
+/* "⚡ Ready now" on the left, the price on the right */
+.ready-fast-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+/* Phones: one row to swipe sideways, so the restaurants stay near the top */
+@media (max-width: 600px) {
+  .ready-fast-grid {
+    grid-auto-flow: column;
+    grid-auto-columns: 150px;
+    grid-template-columns: none;
+    overflow-x: auto;
+  }
+  /* the heading alone is enough on a small screen */
+  .ready-fast .home-heading .muted {
+    display: none;
+  }
+  .ready-fast-photo {
+    height: 80px;
+    font-size: 38px;
+  }
+}
+
 /* ---------- Location (#17) ---------- */
 /* "Where should we deliver?" box */
 .location-bar {
