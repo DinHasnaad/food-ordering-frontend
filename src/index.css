@@ -231,6 +231,28 @@ h1 {
   color: var(--muted);
 }
 
+/* NEW (menu polish, screenshot 02): soft colours behind the dish emoji.
+   dishLabels.ts photoColour() picks one per dish. Here (not in one page's CSS)
+   because the Home "Ready fast" row AND the Menu page use them. */
+.photo-pink {
+  background: linear-gradient(135deg, #fde3dd, #f6b9ab);
+}
+.photo-green {
+  background: linear-gradient(135deg, #e3f4dc, #b9e3ad);
+}
+.photo-yellow {
+  background: linear-gradient(135deg, #fff1c4, #fbdc7c);
+}
+.photo-orange {
+  background: linear-gradient(135deg, #ffe6cc, #fcc58f);
+}
+.photo-blue {
+  background: linear-gradient(135deg, #dde8ff, #afc8f5);
+}
+.photo-teal {
+  background: linear-gradient(135deg, #d8f4f0, #9fdcd3);
+}
+
 /* NEW (#38): "★ 4.3 (27)" in gold, and "✨ New" for a restaurant with no ratings yet.
    Here (not in one page's CSS) because the Home tiles AND the Menu page use them. */
 .tag-rating {

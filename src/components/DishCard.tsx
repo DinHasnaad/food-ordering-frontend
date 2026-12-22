@@ -1,5 +1,9 @@
 // DishCard.tsx
 // One dish on the Menu page: picture, name, price, tags and the Add button.
+// NEW (menu polish, screenshot 02): "from £5.49" for dishes with sizes, joined size
+// buttons that show their prices, allergens in red ("No listed allergens" when none),
+// an emoji that fits the dish on a coloured background, and a "compact" look
+// (picture on top, round + button) for starters, desserts and drinks.
 // It is a separate component so the Menu page stays short, and so we can
 // reuse the same card later (e.g. dishes on the Home page).
 
@@ -10,7 +14,12 @@ import { useAuth } from "../context/AuthContext"; // NEW (#6)
 import { savePendingAdd, useCart } from "../context/CartContext"; // NEW (#6)
 // NEW (#42): the placeholder emoji and the "Ready now" / "5 min" text now live in
 // dishLabels.ts, because the Home page's "Ready fast near you" row uses them too
-import { dishEmoji, prepLabel } from "../dishLabels";
+import {
+  allergenLabel,
+  dishEmoji,
+  photoColour,
+  prepLabel,
+} from "../dishLabels";
 
 // Turns a number into pounds, e.g. 5.5 -> "£5.50"
 function toPounds(price: number): string {
@@ -21,17 +30,31 @@ function toPounds(price: number): string {
 type DishCardProps = {
   dish: MenuItem;
   restaurantOpen: boolean; // NEW (#28): false = restaurant closed, so nothing can be added
+  // NEW (menu polish): true = the small card (starters, desserts, drinks); "?" = optional
+  compact?: boolean;
 };
 
-function DishCard({ dish, restaurantOpen }: DishCardProps) {
+function DishCard({ dish, restaurantOpen, compact = false }: DishCardProps) {
   // NEW (#28): the dish can be added only if it is available AND the restaurant is open
   const canAdd = dish.is_available && restaurantOpen;
 
   // NEW (#3): which size is picked, by its position in dish.sizes (0 = the first, smallest)
   const [sizeIndex, setSizeIndex] = useState(0);
-  // The price to show: the picked size's price, or the normal price if there are no sizes
-  const shownPrice =
-    dish.sizes.length > 0 ? dish.sizes[sizeIndex].price : dish.price;
+  // CHANGED (menu polish): the price at the top. With sizes it is "from" the cheapest
+  // (the first size); each size button shows its own price (screenshot 02).
+  const hasSizes = dish.sizes.length > 0;
+  const priceText = hasSizes
+    ? `from ${toPounds(dish.sizes[0].price)}`
+    : toPounds(dish.price);
+
+  // NEW (menu polish): the card's CSS classes, e.g. "dish-card compact sold-out"
+  const cardClass = [
+    "dish-card",
+    compact ? "compact" : "",
+    dish.is_available ? "" : "sold-out",
+  ]
+    .filter((name) => name !== "") // leave out the empty ones
+    .join(" ");
 
   // NEW (#6): everything the Add button needs
   const { isLoggedIn } = useAuth();
@@ -79,43 +102,47 @@ function DishCard({ dish, restaurantOpen }: DishCardProps) {
     }
   }
 
+  // #3: size picker, only for dishes with sizes. The cart (#6) uses sizeIndex.
+  // CHANGED (menu polish): joined buttons that show each size's price,
+  // e.g. [Regular £5.49 | Large £6.99]. Kept in a variable because the big card and the
+  // compact card show it in different places. null = nothing is shown.
+  const sizePicker = hasSizes ? (
+    <div className="size-picker">
+      {dish.sizes.map((size, index) => (
+        <button
+          key={size.id}
+          type="button"
+          className={index === sizeIndex ? "size active" : "size"}
+          onClick={() => setSizeIndex(index)}
+        >
+          {size.name} {toPounds(size.price)}
+        </button>
+      ))}
+    </div>
+  ) : null;
+
   return (
     // "sold-out" class greys the whole card out when the dish is unavailable
-    <div className={dish.is_available ? "dish-card" : "dish-card sold-out"}>
-      {/* Picture: the real photo if there is one, otherwise the emoji placeholder */}
-      <div className="dish-photo">
+    <div className={cardClass}>
+      {/* Picture: the real photo if there is one, otherwise an emoji that fits the dish
+          on a coloured background */}
+      <div className={`dish-photo ${photoColour(dish.id)}`}>
         {dish.photo_url ? (
           <img src={dish.photo_url} alt={dish.name} />
         ) : (
-          <span>{dishEmoji(dish.section)}</span>
+          <span>{dishEmoji(dish.name, dish.section)}</span>
         )}
       </div>
 
       <div className="dish-body">
         <div className="dish-top">
           <h3>{dish.name}</h3>
-          <span className="dish-price">{toPounds(shownPrice)}</span>
+          {/* the big card has the price at the top; the compact one at the bottom */}
+          {!compact && <span className="dish-price">{priceText}</span>}
         </div>
 
         {/* && = only show the description if there is one */}
         {dish.description && <p className="muted">{dish.description}</p>}
-
-        {/* NEW (#3): size picker, only for dishes with sizes.
-            Pressing a size changes the price above. (The cart, #6, will use sizeIndex.) */}
-        {dish.sizes.length > 0 && (
-          <div className="size-picker">
-            {dish.sizes.map((size, index) => (
-              <button
-                key={size.id}
-                type="button"
-                className={index === sizeIndex ? "size active" : "size"}
-                onClick={() => setSizeIndex(index)}
-              >
-                {size.name}
-              </button>
-            ))}
-          </div>
-        )}
 
         {/* The coloured tags, like the screenshot */}
         <div className="dish-tags">
@@ -144,15 +171,30 @@ function DishCard({ dish, restaurantOpen }: DishCardProps) {
           )}
         </div>
 
-        {/* NEW (#3): allergens, only if the dish has any, e.g. "Contains: milk, eggs".
-            map takes each allergen's name; join(", ") puts commas between them. */}
-        {dish.allergens.length > 0 && (
-          <p className="allergens">
-            Contains: {dish.allergens.map((a) => a.name).join(", ")}
-          </p>
-        )}
+        {/* #3: allergens, e.g. "Contains: gluten, milk".
+            CHANGED (menu polish): the names in red, and "No listed allergens" when none.
+            map takes each allergen's short name; join(", ") puts commas between them. */}
+        <p className="allergens">
+          {dish.allergens.length > 0 ? (
+            <>
+              Contains:{" "}
+              <b>
+                {dish.allergens.map((a) => allergenLabel(a.name)).join(", ")}
+              </b>
+            </>
+          ) : (
+            "No listed allergens"
+          )}
+        </p>
+
+        {/* the compact card has its sizes above the bottom row */}
+        {compact && sizePicker}
 
         <div className="dish-bottom">
+          {/* NEW (menu polish): the compact card shows the price here, on the left;
+              the big card shows its sizes here instead, left of the Add button */}
+          {compact && <span className="dish-price">{priceText}</span>}
+          {!compact && sizePicker}
           {/* Sold out: show a message and switch the button off */}
           {!dish.is_available && (
             <span className="sold-out-text">Not available</span>
@@ -164,8 +206,15 @@ function DishCard({ dish, restaurantOpen }: DishCardProps) {
           {/* NEW (#6): any problem from the backend, e.g. "Please choose a size" */}
           {addError && <span className="add-error">{addError}</span>}
           {/* NEW (#6): the button now adds to the cart */}
-          <button className="btn-add" disabled={!canAdd} onClick={handleAdd}>
-            {added ? "✓ Added" : "+ Add"}
+          {/* CHANGED (menu polish): the compact card has a round "+" button.
+              aria-label = what a screen reader says for it */}
+          <button
+            className="btn-add"
+            disabled={!canAdd}
+            onClick={handleAdd}
+            aria-label={`Add ${dish.name}`}
+          >
+            {added ? (compact ? "✓" : "✓ Added") : compact ? "+" : "+ Add"}
           </button>
         </div>
       </div>

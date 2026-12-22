@@ -238,8 +238,7 @@
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background: var(--red-light);
-  font-size: 46px;
+  font-size: 46px; /* the background colour comes from photo-pink, photo-green, ... (index.css) */
 }
 
 .ready-fast-card h3 {
