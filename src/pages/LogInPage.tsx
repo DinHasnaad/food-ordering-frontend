@@ -99,6 +99,11 @@ function LogInPage() {
             name="password"
           />
 
+          {/* NEW (#13): link to reset a forgotten password */}
+          <p className="forgot-link">
+            <Link to="/forgot-password">Forgot password?</Link>
+          </p>
+
           {/* One message for any failure: never says WHICH box was wrong */}
           {emptyError && <p className="form-message error">{emptyError}</p>}
           {status.state === "failure" && (
