@@ -4,6 +4,7 @@
 // like hx-post, so we don't write fetch() code in every page.
 
 import htmx from "htmx.org";
+import { csrfTokenNow, getCsrfToken } from "./api"; // NEW (#12)
 
 // By default HTMX only talks to the SAME address as the page (localhost:5173).
 // Our backend is on a different address (127.0.0.1:8000), so allow that.
@@ -25,5 +26,15 @@ htmx.defineExtension("json-enc", {
     return JSON.stringify(Object.fromEntries(parameters));
   },
 });
+
+// NEW (#12): EVERY form HTMX sends (e.g. sign up) gets the CSRF token in the
+// "X-CSRF-Token" header. "htmx:configRequest" fires just before each request is sent.
+htmx.on("htmx:configRequest", (event) => {
+  (event as CustomEvent).detail.headers["X-CSRF-Token"] = csrfTokenNow();
+});
+
+// NEW (#12): fetch the first token as soon as the app starts,
+// so it is ready before anyone presses "Create account".
+void getCsrfToken();
 
 export default htmx;

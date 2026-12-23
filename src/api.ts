@@ -44,6 +44,44 @@ export function toApiStatus(statusCode: number, body: string): ApiStatus {
   };
 }
 
+// NEW (#12) CSRF TOKEN
+// The backend refuses sign up, profile update and log out (403) unless the request
+// carries a CSRF token in the "X-CSRF-Token" header. We get one from
+// GET /api/auth/csrf-token and keep it here, in memory, for the whole app.
+// It lasts 12 hours on the backend; we fetch a fresh one every hour to be safe.
+const ONE_HOUR_MS = 60 * 60 * 1000;
+let csrfToken = ""; // the token we have now ("" = none yet)
+let csrfFetchedAt = 0; // when we got it (milliseconds since 1970)
+let csrfLoading: Promise<string> | null = null; // shared, so two callers don't fetch twice
+
+// Gives back a valid token, fetching a new one first if we have none or it is old.
+export function getCsrfToken(): Promise<string> {
+  const isFresh = csrfToken !== "" && Date.now() - csrfFetchedAt < ONE_HOUR_MS;
+  if (isFresh) return Promise.resolve(csrfToken);
+  if (csrfLoading === null) {
+    csrfLoading = (async () => {
+      try {
+        const response = await fetch(`${API_URL}/api/auth/csrf-token`);
+        const data = (await response.json()) as { csrf_token: string };
+        csrfToken = data.csrf_token;
+        csrfFetchedAt = Date.now();
+      } catch {
+        // backend not reachable: keep the old token (if any); the request will show the error
+      }
+      csrfLoading = null;
+      return csrfToken;
+    })();
+  }
+  return csrfLoading;
+}
+
+// For HTMX (htmx.ts), which can't wait: the token we have RIGHT NOW,
+// and start fetching a fresh one in the background if it is old.
+export function csrfTokenNow(): string {
+  void getCsrfToken();
+  return csrfToken;
+}
+
 // SHARED FETCH HELPER for calls that are NOT a form (e.g. Google login, loading data).
 // Sends JSON with POST and gives back the ApiStatus plus the backend's JSON reply.
 export async function postJson(
@@ -53,7 +91,10 @@ export async function postJson(
   try {
     const response = await fetch(`${API_URL}${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRF-Token": await getCsrfToken(), // NEW (#12): e.g. log out needs it
+      },
       body: JSON.stringify(body),
     });
     const text = await response.text();
@@ -106,11 +147,14 @@ export async function authFetch(
 ): Promise<{ status: ApiStatus; data: unknown }> {
   // Small inner function: send the request with whatever access token is saved now
   async function send(): Promise<Response> {
+    // NEW (#12): anything that is not a GET may change data, so it carries the CSRF token
+    const changesData = (options.method ?? "GET") !== "GET";
     return fetch(`${API_URL}${path}`, {
       ...options, // keep method, body etc. from the caller
       headers: {
         ...options.headers,
         Authorization: `Bearer ${localStorage.getItem("token")}`,
+        ...(changesData ? { "X-CSRF-Token": await getCsrfToken() } : {}),
       },
     });
   }
