@@ -8,6 +8,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { API_URL } from "../api";
 import { useHtmxForm } from "../useHtmxForm";
+import { isStrongPassword, PASSWORD_RULE_MESSAGE } from "../passwordRules"; // NEW (#13): shared rules
 
 // One optional message per box. Empty = no error for that box.
 type FormErrors = {
@@ -38,15 +39,9 @@ function findErrors(form: HTMLFormElement): FormErrors {
   if (!/^07\d{9}$/.test(phone)) {
     found.phone = "UK mobile: 11 digits starting 07";
   }
-  const strong =
-    password.length >= 8 &&
-    /[A-Z]/.test(password) && // an upper case letter
-    /[a-z]/.test(password) && // a lower case letter
-    /[0-9]/.test(password) && // a number
-    /[^A-Za-z0-9]/.test(password); // a special character
-  if (!strong) {
-    found.password =
-      "8+ characters with upper case, lower case, a number and a special character";
+  // NEW (#13): the rules now live in passwordRules.ts (Forgot password uses them too)
+  if (!isStrongPassword(password)) {
+    found.password = PASSWORD_RULE_MESSAGE;
   }
   if (confirm !== password) {
     found.confirm = "Passwords do not match";

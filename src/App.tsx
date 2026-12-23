@@ -7,6 +7,7 @@ import HomePage from "./pages/HomePage";
 import MenuPage from "./pages/MenuPage";
 import SignUpPage from "./pages/SignUpPage";
 import LogInPage from "./pages/LogInPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage"; // NEW (#13)
 import ProfilePage from "./pages/ProfilePage";
 import RequireLogin from "./components/RequireLogin";
 import CartPage from "./pages/CartPage"; // NEW (#6)
@@ -30,6 +31,8 @@ function App() {
         <Route path="/restaurants/:id" element={<MenuPage />} />
         <Route path="/signup" element={<SignUpPage />} />
         <Route path="/login" element={<LogInPage />} />
+        {/* NEW (#13): forgot password (email -> code -> new password) */}
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         {/* RequireLogin: guests who open /profile are sent to Log in first */}
         <Route
           path="/profile"
