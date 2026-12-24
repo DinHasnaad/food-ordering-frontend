@@ -16,6 +16,8 @@ import MyOrdersPage from "./pages/MyOrdersPage"; // NEW (#33)
 import OrderPage from "./pages/OrderPage"; // NEW (#33, #54)
 import Footer from "./components/Footer"; // NEW (screenshot 01)
 import AskSnackTrack from "./components/AskSnackTrack"; // NEW (RAG step R4)
+import RequireRole from "./components/RequireRole"; // NEW (#10)
+import OwnerPage from "./owner/OwnerPage"; // NEW (#10): the owner/ folder
 
 function App() {
   return (
@@ -30,6 +32,13 @@ function App() {
         {/* :id is a placeholder, e.g. /restaurants/3 shows restaurant 3's menu */}
         <Route path="/restaurants/:id" element={<MenuPage />} />
         <Route path="/signup" element={<SignUpPage />} />
+        {/* NEW (#10): "Become a partner" = the same page in partner mode.
+            key="partner": React builds a FRESH form when moving between the two sign ups,
+            so HTMX reads the new hx-post address. */}
+        <Route
+          path="/partner/signup"
+          element={<SignUpPage key="partner" partner />}
+        />
         <Route path="/login" element={<LogInPage />} />
         {/* NEW (#13): forgot password (email -> code -> new password) */}
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -76,6 +85,15 @@ function App() {
             <RequireLogin>
               <OrderPage />
             </RequireLogin>
+          }
+        />
+        {/* NEW (#10): the owner dashboard, restaurant owners only (others go Home) */}
+        <Route
+          path="/owner"
+          element={
+            <RequireRole role="restaurant_owner">
+              <OwnerPage />
+            </RequireRole>
           }
         />
       </Routes>

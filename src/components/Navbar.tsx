@@ -12,7 +12,7 @@ import { clearLocation, LOCATION_CHANGED, loadLocation } from "../location"; // 
 
 function Navbar() {
   // Who is logged in comes from AuthContext (shared by the whole app)
-  const { isLoggedIn, logOut } = useAuth();
+  const { isLoggedIn, logOut, role } = useAuth(); // NEW (#10): role
   const navigate = useNavigate();
 
   // NEW (#6): the number of items comes from CartContext (0 when logged out)
@@ -81,7 +81,12 @@ function Navbar() {
         {/* Ternary: show different links depending on whether someone is logged in */}
         {isLoggedIn ? (
           <>
-            <Link to="/orders">My orders</Link> {/* NEW (#33) */}
+            {/* NEW (#10): owners get their dashboard instead of My orders */}
+            {role === "restaurant_owner" ? (
+              <Link to="/owner">Owner dashboard</Link>
+            ) : (
+              <Link to="/orders">My orders</Link>
+            )}
             <Bell /> {/* NEW (#35): the 🔔 with the unread count */}
             {/* NEW (#54): "👤 Sam" opens the Profile page ("Profile" until the name loads) */}
             <Link to="/profile">👤 {firstName || "Profile"}</Link>
@@ -102,9 +107,12 @@ function Navbar() {
 
         {/* Red Cart button with the number of items in a small bubble */}
         {/* NEW (#6): now a Link to the Cart page */}
-        <Link to="/cart" className="button cart">
-          🛒 Cart <span className="cart-count">{cartCount}</span>
-        </Link>
+        {/* CHANGED (#10): hidden for owners (they don't order food with this account) */}
+        {role !== "restaurant_owner" && (
+          <Link to="/cart" className="button cart">
+            🛒 Cart <span className="cart-count">{cartCount}</span>
+          </Link>
+        )}
       </div>
     </nav>
   );

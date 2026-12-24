@@ -3,6 +3,9 @@
 // and a card with Log in / Sign up tabs and the form on the right.
 // HTMX sends the form to POST /api/auth/signup (see hx-post on the form).
 // useHtmxForm (shared with Log in) tells us the ApiStatus: idle / loading / success / failure.
+// NEW (#10): the SAME page is the "Become a partner" sign up when partner={true}
+// (route /partner/signup). Only the words and the address it posts to change:
+// POST /api/auth/partner-signup makes a restaurant_owner account (the backend sets the role).
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -49,7 +52,8 @@ function findErrors(form: HTMLFormElement): FormErrors {
   return found;
 }
 
-function SignUpPage() {
+// NEW (#10): partner = true on /partner/signup. "?" = optional, so <SignUpPage /> still works.
+function SignUpPage({ partner = false }: { partner?: boolean }) {
   const [errors, setErrors] = useState<FormErrors>({});
   const navigate = useNavigate();
 
@@ -64,7 +68,11 @@ function SignUpPage() {
     // CALLBACK when the backend says OK: go to Log in with a green message
     onSuccess: () => {
       navigate("/login", {
-        state: { message: "Account created. Please log in." },
+        state: {
+          message: partner
+            ? "Partner account created. Log in to add your restaurant."
+            : "Account created. Please log in.",
+        },
       });
     },
   });
@@ -74,16 +82,34 @@ function SignUpPage() {
       {/* Left side: welcome text */}
       <section className="auth-intro">
         <span className="tag tag-time">⚡ Takes 30 seconds</span>
-        <h1>Create your SnackTrack account</h1>
-        <p className="muted">
-          Sign up once, then order quick snacks and watch the live countdown to
-          your door.
-        </p>
-        <ul className="perks">
-          <li>⚡ Every dish ready in 10 minutes or less</li>
-          <li>🥜 Allergy filters on every menu</li>
-          <li>🌱 Veg, vegan, halal and non-halal labels</li>
-        </ul>
+        {/* NEW (#10): partner words or customer words */}
+        {partner ? (
+          <>
+            <h1>Become a SnackTrack partner</h1>
+            <p className="muted">
+              Put your restaurant in front of hungry customers nearby. Add your
+              restaurant and menu; we check them and put them live.
+            </p>
+            <ul className="perks">
+              <li>🏪 Add one or more restaurants</li>
+              <li>🍽️ Manage dishes, prices and allergens</li>
+              <li>✅ Checked by our team before going live</li>
+            </ul>
+          </>
+        ) : (
+          <>
+            <h1>Create your SnackTrack account</h1>
+            <p className="muted">
+              Sign up once, then order quick snacks and watch the live countdown
+              to your door.
+            </p>
+            <ul className="perks">
+              <li>⚡ Every dish ready in 10 minutes or less</li>
+              <li>🥜 Allergy filters on every menu</li>
+              <li>🌱 Veg, vegan, halal and non-halal labels</li>
+            </ul>
+          </>
+        )}
       </section>
 
       {/* Right side: the card with tabs and the form */}
@@ -92,7 +118,9 @@ function SignUpPage() {
           <Link to="/login" className="tab">
             Log in
           </Link>
-          <span className="tab active">Sign up</span>
+          <span className="tab active">
+            {partner ? "Partner sign up" : "Sign up"}
+          </span>
         </div>
 
         {/* noValidate = use OUR checks, not the browser's pop-ups */}
@@ -103,7 +131,7 @@ function SignUpPage() {
         <form
           ref={formRef}
           noValidate
-          hx-post={`${API_URL}/api/auth/signup`}
+          hx-post={`${API_URL}/api/auth/${partner ? "partner-signup" : "signup"}`}
           hx-ext="json-enc"
           hx-swap="none"
           hx-params="not confirm"
@@ -161,6 +189,19 @@ function SignUpPage() {
 
         <p className="switch muted">
           Already have an account? <Link to="/login">Log in</Link>
+        </p>
+        {/* NEW (#10): link between the two kinds of sign up */}
+        <p className="switch muted">
+          {partner ? (
+            <>
+              Want to order food? <Link to="/signup">Customer sign up</Link>
+            </>
+          ) : (
+            <>
+              Own a restaurant?{" "}
+              <Link to="/partner/signup">Become a partner</Link>
+            </>
+          )}
         </p>
       </section>
     </main>
