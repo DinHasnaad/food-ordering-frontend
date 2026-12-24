@@ -1,0 +1,33 @@
+/* AdminPage.css (NEW #11)
+   Only the extra bits for the admin page. The cards and buttons come from owner/OwnerPage.css. */
+
+.admin-heading {
+  margin: 28px 0 0;
+  font-size: 20px;
+}
+
+/* Approve in green, so it stands apart from Reject */
+.owner-btn.approve {
+  background: #2a7a4b;
+  border-color: #2a7a4b;
+  color: white;
+}
+
+/* Allergens in red, like on the customer's menu */
+.admin-allergens {
+  color: var(--red);
+  font-weight: 700;
+}
+
+/* Reason box + Cancel + Send rejection in one row */
+.admin-reject {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+  margin-top: 14px;
+}
+@media (max-width: 600px) {
+  .admin-reject {
+    grid-template-columns: 1fr;
+  }
+}
