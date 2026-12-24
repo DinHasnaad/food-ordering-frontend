@@ -112,7 +112,14 @@ const NAME_EMOJI: [string, string][] = [
 ];
 
 // The emoji for a dish: a word in its name first, otherwise its section, otherwise ⚡
-export function dishEmoji(name: string, section: string): string {
+// CHANGED (#46): the emoji the owner PICKED comes first. Old dishes have none (null),
+// so they keep the guess from the name.
+export function dishEmoji(
+  name: string,
+  section: string,
+  chosen: string | null = null, // "= null" = optional, so older calls still work
+): string {
+  if (chosen) return chosen;
   const lower = name.toLowerCase();
   // find = the first [word, emoji] pair whose word is inside the name
   const match = NAME_EMOJI.find(([word]) => lower.includes(word));

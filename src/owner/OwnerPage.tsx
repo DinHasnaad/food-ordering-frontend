@@ -4,6 +4,7 @@
 // 2. Each restaurant card shows its status (Waiting for approval / Live / Rejected + reason),
 //    with Edit, Remove and "Manage menu" (OwnerDishes)
 // 3. "+ Add a restaurant" opens RestaurantForm
+// NEW (#46): 4. each card shows the restaurant photo with "Choose a photo" (RestaurantPhoto)
 
 import { useEffect, useState } from "react";
 import { authFetch } from "../api";
@@ -11,6 +12,7 @@ import type { ApiStatus } from "../api";
 import OpeningHours from "../components/OpeningHours";
 import OwnerDishes from "./OwnerDishes";
 import RestaurantForm from "./RestaurantForm";
+import RestaurantPhoto from "./RestaurantPhoto"; // NEW (#46)
 import { statusBadge } from "./ownerTypes";
 import type { OwnerRestaurant } from "./ownerTypes";
 import "./OwnerPage.css";
@@ -127,6 +129,9 @@ function OwnerPage() {
                   send it again.
                 </p>
               )}
+
+            {/* NEW (#46): the photo, the preview and the upload */}
+            <RestaurantPhoto restaurant={restaurant} onSaved={reload} />
 
             <OpeningHours hours={restaurant.opening_hours} />
 

@@ -8,7 +8,7 @@
 import { useEffect, useState } from "react";
 import { authFetch } from "../api";
 import type { ApiStatus } from "../api";
-import { allergenLabel } from "../dishLabels";
+import { allergenLabel, dishEmoji } from "../dishLabels"; // CHANGED (#46): + dishEmoji
 import DishForm from "./DishForm";
 import { statusBadge } from "./ownerTypes";
 import type { OwnerDish } from "./ownerTypes";
@@ -118,7 +118,11 @@ function OwnerDishes({ restaurantId }: { restaurantId: number }) {
             </li>
           ) : (
             <li key={dish.id} className="owner-dish">
-              <div>
+              {/* NEW (#46): the dish's picture, as customers will see it */}
+              <span className="owner-dish-emoji">
+                {dishEmoji(dish.name, dish.section, dish.emoji)}
+              </span>
+              <div className="owner-dish-info">
                 <strong>{dish.name}</strong>{" "}
                 <span className="muted">· {dish.section}</span>
                 <div className="muted small">

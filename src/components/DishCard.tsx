@@ -125,12 +125,12 @@ function DishCard({ dish, restaurantOpen, compact = false }: DishCardProps) {
     // "sold-out" class greys the whole card out when the dish is unavailable
     <div className={cardClass}>
       {/* Picture: the real photo if there is one, otherwise an emoji that fits the dish
-          on a coloured background */}
+          on a coloured background. CHANGED (#46): the owner's picked emoji comes first. */}
       <div className={`dish-photo ${photoColour(dish.id)}`}>
         {dish.photo_url ? (
           <img src={dish.photo_url} alt={dish.name} />
         ) : (
-          <span>{dishEmoji(dish.name, dish.section)}</span>
+          <span>{dishEmoji(dish.name, dish.section, dish.emoji)}</span>
         )}
       </div>
 

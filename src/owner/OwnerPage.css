@@ -191,3 +191,117 @@
 .small {
   font-size: 13px;
 }
+
+/* ---------- NEW (#46): restaurant photo ---------- */
+/* Photo on the left, the words and buttons on the right */
+.owner-photo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+/* The same size and rounded pastel frame as the Home page tile, so a photo and an
+   emoji look the same size. object-fit: cover crops the photo instead of stretching it. */
+.owner-photo-frame {
+  flex: 0 0 180px;
+  width: 180px; /* fixed width too, for the admin card where it is not in a flex row */
+  height: 120px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--red-light);
+  font-size: 56px;
+  overflow: hidden;
+}
+.owner-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.owner-photo-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* The real <input type="file"> is hidden; its label is styled as a button */
+.owner-file {
+  cursor: pointer;
+}
+.owner-file input {
+  display: none;
+}
+
+/* Upload progress bar: grey track, red bar inside, percentage on top */
+.owner-progress {
+  position: relative;
+  width: 220px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--line);
+  overflow: hidden;
+}
+.owner-progress div {
+  height: 100%;
+  background: var(--red);
+  transition: width 0.2s;
+}
+.owner-progress span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+/* The admin page shows the photo above the restaurant name */
+.admin-photo {
+  margin-bottom: 10px;
+}
+
+/* ---------- NEW (#46): dish emoji picker ---------- */
+.owner-emojis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+}
+.owner-emoji {
+  font-size: 24px;
+  height: 44px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--red-light);
+  cursor: pointer;
+}
+.owner-emoji:hover {
+  border-color: var(--line);
+}
+.owner-emoji.picked {
+  border-color: var(--red);
+  background: white;
+}
+/* The picked emoji next to the word "Picture" */
+.owner-emoji-now {
+  font-size: 20px;
+  margin-left: 4px;
+}
+
+/* The dish's emoji in "My menu", on a small pastel square */
+.owner-dish-emoji {
+  flex: 0 0 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--red-light);
+  font-size: 24px;
+}
+.owner-dish-info {
+  flex: 1;
+}

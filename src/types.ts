@@ -23,6 +23,7 @@ export type MenuItem = {
   section: string; // "Starters" | "Mains" | "Desserts" | "Drinks"
   price: number; // e.g. 5.49
   photo_url: string | null; // null = no photo yet, we show a placeholder
+  emoji: string | null; // NEW (#46): the emoji the owner picked; null = guess from the name
   diet_type: "vegetarian" | "vegan" | "non_veg"; // union type: only these 3 values
   halal_status: "halal" | "non_halal" | "not_applicable";
   prep_minutes: number; // 0 = ready now (crisps, cans)
@@ -266,6 +267,7 @@ export type ReadyFastDish = {
   id: number;
   name: string;
   section: string; // picks the placeholder emoji
+  emoji: string | null; // NEW (#46): the emoji the owner picked (comes first)
   price: number;
   prep_minutes: number; // 0 = ready now
   diet_type: "vegetarian" | "vegan" | "non_veg";
