@@ -12,7 +12,7 @@ import { clearLocation, LOCATION_CHANGED, loadLocation } from "../location"; // 
 
 function Navbar() {
   // Who is logged in comes from AuthContext (shared by the whole app)
-  const { isLoggedIn, logOut, role } = useAuth(); // NEW (#10): role
+  const { isLoggedIn, logOut, role, token } = useAuth(); // NEW (#10): role, token
   const navigate = useNavigate();
 
   // NEW (#6): the number of items comes from CartContext (0 when logged out)
@@ -32,7 +32,10 @@ function Navbar() {
       }
     }
     loadName();
-  }, [isLoggedIn]);
+    // CHANGED (#11): token added, not only isLoggedIn. Logging in as someone else WITHOUT logging out
+    // first keeps isLoggedIn true, so the old name (e.g. the owner's) stayed in the navbar.
+    // A new log in always gives a new token, so the name now reloads every time.
+  }, [isLoggedIn, token]);
 
   // NEW (#23): the delivery address, shown top right on every page ("📍 12 Camden High Street").
   // It reloads whenever the address is saved or forgotten (the LOCATION_CHANGED event).
@@ -81,12 +84,13 @@ function Navbar() {
         {/* Ternary: show different links depending on whether someone is logged in */}
         {isLoggedIn ? (
           <>
-            {/* NEW (#10): owners get their dashboard instead of My orders */}
-            {role === "restaurant_owner" ? (
+            {/* NEW (#10): owners get their dashboard instead of My orders
+                NEW (#11): and the admin gets the Admin page */}
+            {role === "restaurant_owner" && (
               <Link to="/owner">Owner dashboard</Link>
-            ) : (
-              <Link to="/orders">My orders</Link>
             )}
+            {role === "admin" && <Link to="/admin">Admin</Link>}
+            {role === "customer" && <Link to="/orders">My orders</Link>}
             <Bell /> {/* NEW (#35): the 🔔 with the unread count */}
             {/* NEW (#54): "👤 Sam" opens the Profile page ("Profile" until the name loads) */}
             <Link to="/profile">👤 {firstName || "Profile"}</Link>
@@ -107,8 +111,8 @@ function Navbar() {
 
         {/* Red Cart button with the number of items in a small bubble */}
         {/* NEW (#6): now a Link to the Cart page */}
-        {/* CHANGED (#10): hidden for owners (they don't order food with this account) */}
-        {role !== "restaurant_owner" && (
+        {/* CHANGED (#10, #11): only for customers and guests (owners and the admin don't order food) */}
+        {(role === "customer" || role === null) && (
           <Link to="/cart" className="button cart">
             🛒 Cart <span className="cart-count">{cartCount}</span>
           </Link>

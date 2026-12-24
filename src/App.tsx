@@ -18,6 +18,7 @@ import Footer from "./components/Footer"; // NEW (screenshot 01)
 import AskSnackTrack from "./components/AskSnackTrack"; // NEW (RAG step R4)
 import RequireRole from "./components/RequireRole"; // NEW (#10)
 import OwnerPage from "./owner/OwnerPage"; // NEW (#10): the owner/ folder
+import AdminPage from "./admin/AdminPage"; // NEW (#11): the admin/ folder
 
 function App() {
   return (
@@ -93,6 +94,15 @@ function App() {
           element={
             <RequireRole role="restaurant_owner">
               <OwnerPage />
+            </RequireRole>
+          }
+        />
+        {/* NEW (#11): the admin's Pending page, admins only (others go Home) */}
+        <Route
+          path="/admin"
+          element={
+            <RequireRole role="admin">
+              <AdminPage />
             </RequireRole>
           }
         />
