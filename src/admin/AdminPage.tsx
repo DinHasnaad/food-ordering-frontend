@@ -3,13 +3,15 @@
 // 1. Loads everything waiting for a check: GET /api/admin/pending
 // 2. Shows each pending restaurant and each pending dish with its details
 // 3. Approve / Reject (with a reason) for each one, using ReviewButtons
+// NEW (#46): a restaurant shows its photo (the admin checks it is suitable) and a dish its emoji.
 // Platform fees (the settings form) come later with backend #48.
 
 import { useEffect, useState } from "react";
 import { authFetch } from "../api";
 import type { ApiStatus } from "../api";
 import OpeningHours from "../components/OpeningHours";
-import { allergenLabel } from "../dishLabels";
+import { cuisineEmoji } from "../cuisineEmoji"; // NEW (#46)
+import { allergenLabel, dishEmoji } from "../dishLabels"; // CHANGED (#46): + dishEmoji
 import ReviewButtons from "./ReviewButtons";
 import type { Pending } from "./adminTypes";
 import "../owner/OwnerPage.css"; // the same cards and buttons as the Owner dashboard
@@ -72,6 +74,14 @@ function AdminPage() {
       )}
       {pending.restaurants.map((restaurant) => (
         <article key={restaurant.id} className="owner-card">
+          {/* NEW (#46): the photo the owner uploaded, or the cuisine emoji if none */}
+          <div className="owner-photo-frame admin-photo">
+            {restaurant.photo_url ? (
+              <img src={restaurant.photo_url} alt={restaurant.name} />
+            ) : (
+              <span>{cuisineEmoji(restaurant.cuisine)}</span>
+            )}
+          </div>
           <h2>{restaurant.name}</h2>
           <p className="muted">
             {restaurant.cuisine} · {restaurant.address_line},{" "}
@@ -95,7 +105,10 @@ function AdminPage() {
       )}
       {pending.dishes.map((dish) => (
         <article key={dish.id} className="owner-card">
-          <h2>{dish.name}</h2>
+          {/* NEW (#46): the emoji the owner picked */}
+          <h2>
+            {dishEmoji(dish.name, dish.section, dish.emoji)} {dish.name}
+          </h2>
           <p className="muted">
             {dish.restaurant_name} · {dish.section} · £{dish.price.toFixed(2)} ·{" "}
             {dish.prep_minutes} min · {dish.diet_type.replace("_", "-")} ·{" "}

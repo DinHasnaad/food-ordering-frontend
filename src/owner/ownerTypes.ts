@@ -17,6 +17,7 @@ export type OwnerRestaurant = {
   delivery_radius_miles: number;
   status: ReviewStatus;
   rejection_reason: string | null;
+  photo_url: string | null; // NEW (#46): a short-lived S3 link to the photo; null = no photo yet
 };
 
 // One dish of my restaurant (backend: OwnerDishOut)
@@ -32,6 +33,7 @@ export type OwnerDish = {
   prep_minutes: number;
   is_available: boolean;
   allergens: string[];
+  emoji: string | null; // NEW (#46): the dish's picture, picked from DISH_EMOJIS
   status: ReviewStatus;
   rejection_reason: string | null;
 };
@@ -76,6 +78,58 @@ export const UK_ALLERGENS = [
   "tree nuts",
 ];
 export const MAX_PREP_MINUTES = 10; // SnackTrack rule (backend DishIn): 1 to 10 minutes
+
+// NEW (#46): the dish pictures an owner can pick from. The SAME list as the backend's
+// DISH_EMOJIS (app/models/menu_item.py), which refuses anything else. Emojis instead of
+// photos keep every menu in the SnackTrack look.
+export const DISH_EMOJIS = [
+  "🥟",
+  "🍢",
+  "🌯",
+  "🥙",
+  "🌮",
+  "🍔",
+  "🍕",
+  "🌭",
+  "🥪",
+  "🍗",
+  "🍖",
+  "🍛",
+  "🍜",
+  "🍝",
+  "🍚",
+  "🍱",
+  "🍣",
+  "🍤",
+  "🥗",
+  "🥔",
+  "🍟",
+  "🧆",
+  "🥘",
+  "🫓",
+  "🥐",
+  "🥯",
+  "🧇",
+  "🥞",
+  "🍰",
+  "🧁",
+  "🍩",
+  "🍪",
+  "🍫",
+  "🍦",
+  "🍨",
+  "🥭",
+  "🍉",
+  "🍓",
+  "🥤",
+  "🧋",
+  "🥛",
+  "☕",
+];
+
+// NEW (#46): the restaurant photo rules, the same as the backend's PhotoUploadIn
+export const PHOTO_TYPES = ["image/jpeg", "image/png"]; // JPG or PNG only
+export const MAX_PHOTO_BYTES = 5 * 1024 * 1024; // 5 MB
 
 // The coloured pill for a status, using the shared .badge classes in index.css
 export function statusBadge(status: ReviewStatus): {

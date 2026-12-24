@@ -54,7 +54,8 @@ function ReadyFastRow({ location }: ReadyFastRowProps) {
             className="ready-fast-card"
           >
             <div className={`ready-fast-photo ${photoColour(dish.id)}`}>
-              {dishEmoji(dish.name, dish.section)}
+              {/* CHANGED (#46): the owner's picked emoji first, else a guess from the name */}
+              {dishEmoji(dish.name, dish.section, dish.emoji)}
             </div>
             <h3>{dish.name}</h3>
             <p className="muted">

@@ -2,13 +2,15 @@
 // The form to ADD a dish to one of my restaurants, or EDIT one (dish = the one being edited).
 // Sends POST /api/owner/restaurants/{id}/dishes (add) or PUT .../dishes/{dish_id} (edit).
 // The backend puts the dish to "pending" either way, until the admin approves it.
+// NEW (#46): the owner picks the dish's picture from a grid of food emojis (DISH_EMOJIS).
 
 import { useState } from "react";
 import type { SubmitEvent } from "react";
 import { authFetch } from "../api";
 import type { ApiStatus } from "../api";
-import { allergenLabel } from "../dishLabels"; // "cereals containing gluten" -> "gluten"
+import { allergenLabel, dishEmoji } from "../dishLabels"; // "cereals containing gluten" -> "gluten"
 import {
+  DISH_EMOJIS, // NEW (#46)
   DIET_TYPES,
   HALAL_STATUSES,
   MAX_PREP_MINUTES,
@@ -27,6 +29,11 @@ type Props = {
 function DishForm({ restaurantId, dish, onSaved, onCancel }: Props) {
   const [status, setStatus] = useState<ApiStatus>({ state: "idle" });
   const [error, setError] = useState("");
+  // NEW (#46): the picked emoji. A new dish starts with none; an old dish with no
+  // emoji yet starts with the one the menu guesses from its name.
+  const [emoji, setEmoji] = useState<string>(
+    dish === null ? "" : dishEmoji(dish.name, dish.section, dish.emoji),
+  );
 
   async function handleSave(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,6 +52,11 @@ function DishForm({ restaurantId, dish, onSaved, onCancel }: Props) {
     }
     if (!Number.isInteger(prep) || prep < 1 || prep > MAX_PREP_MINUTES) {
       setError(`Prep time must be 1 to ${MAX_PREP_MINUTES} minutes`);
+      return;
+    }
+    // NEW (#46): every dish needs a picture
+    if (!DISH_EMOJIS.includes(emoji)) {
+      setError("Please pick a picture for the dish");
       return;
     }
     setError("");
@@ -68,6 +80,7 @@ function DishForm({ restaurantId, dish, onSaved, onCancel }: Props) {
           is_available: data.get("is_available") === "on", // a ticked box sends "on"
           // getAll = every ticked allergen box with name="allergens"
           allergens: data.getAll("allergens").map(String),
+          emoji: emoji, // NEW (#46)
         }),
       },
     );
@@ -169,6 +182,32 @@ function DishForm({ restaurantId, dish, onSaved, onCancel }: Props) {
           </select>
         </label>
       </div>
+
+      {/* NEW (#46): the dish picture. Each emoji is a button; the picked one gets a red ring.
+          aria-pressed tells screen readers which one is picked. */}
+      <fieldset>
+        <legend>
+          Picture {emoji && <span className="owner-emoji-now">{emoji}</span>}
+        </legend>
+        <div className="owner-emojis">
+          {DISH_EMOJIS.map((choice) => (
+            <button
+              key={choice}
+              type="button"
+              className={
+                choice === emoji ? "owner-emoji picked" : "owner-emoji"
+              }
+              aria-pressed={choice === emoji}
+              onClick={() => {
+                setEmoji(choice);
+                setError(""); // clears "Please pick a picture" straight away
+              }}
+            >
+              {choice}
+            </button>
+          ))}
+        </div>
+      </fieldset>
 
       {/* The 14 UK allergens as tick boxes. Customers filter on these, so they must be right. */}
       <fieldset className="owner-allergens">
