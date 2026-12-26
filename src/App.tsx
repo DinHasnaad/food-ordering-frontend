@@ -19,6 +19,7 @@ import AskSnackTrack from "./components/AskSnackTrack"; // NEW (RAG step R4)
 import RequireRole from "./components/RequireRole"; // NEW (#10)
 import OwnerPage from "./owner/OwnerPage"; // NEW (#10): the owner/ folder
 import AdminPage from "./admin/AdminPage"; // NEW (#11): the admin/ folder
+import SystemHealthPage from "./admin/SystemHealthPage"; // NEW (backend #105)
 
 function App() {
   return (
@@ -103,6 +104,15 @@ function App() {
           element={
             <RequireRole role="admin">
               <AdminPage />
+            </RequireRole>
+          }
+        />
+        {/* NEW (backend #105): System health, admins only */}
+        <Route
+          path="/admin/health"
+          element={
+            <RequireRole role="admin">
+              <SystemHealthPage />
             </RequireRole>
           }
         />

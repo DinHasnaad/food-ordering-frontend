@@ -1,0 +1,85 @@
+/* SystemHealthPage.css (NEW, backend #105 step 44)
+   Traffic-light colours for the System health page.
+   The cards themselves come from owner/OwnerPage.css. */
+
+/* The banner at the top: soft background in the overall colour */
+.health-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  margin-top: 12px;
+  font-size: 18px;
+}
+.health-banner span {
+  font-size: 14px;
+}
+.health-banner.green {
+  background: #e6f4ec;
+}
+.health-banner.amber {
+  background: #fff1d6;
+}
+.health-banner.red {
+  background: var(--red-light);
+}
+
+/* A coloured stripe on the left of each card shows its level */
+.health-card {
+  border-left-width: 6px;
+}
+.health-card.green {
+  border-left-color: #2a7a4b;
+}
+.health-card.amber {
+  border-left-color: #d98e04;
+}
+.health-card.red {
+  border-left-color: var(--red);
+}
+.health-card h3 {
+  margin: 0 0 6px;
+}
+
+.health-ok {
+  color: #2a7a4b;
+  font-weight: 700;
+  margin-bottom: 0;
+}
+
+/* "What to do" stands out a little */
+.health-action {
+  background: var(--cream);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+
+/* Service cards: 2 per row on a computer, 1 on a phone */
+.health-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 0 18px;
+}
+
+/* The numbers: big figure on top, label underneath */
+.health-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.health-numbers div {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.health-numbers span {
+  display: block;
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 700;
+}

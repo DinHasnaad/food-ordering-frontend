@@ -5,8 +5,10 @@
 // 3. Approve / Reject (with a reason) for each one, using ReviewButtons
 // NEW (#46): a restaurant shows its photo (the admin checks it is suitable) and a dish its emoji.
 // NEW (backend #48): 4. the "Platform fees" form at the top (FeeSettings)
+// NEW (backend #105): 5. a link to the System health page (/admin/health)
 
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom"; // NEW (#105)
 import { authFetch } from "../api";
 import type { ApiStatus } from "../api";
 import OpeningHours from "../components/OpeningHours";
@@ -54,6 +56,10 @@ function AdminPage() {
     <main className="page owner-page">
       {/* NEW (#48): the platform fees, above the approval list */}
       <h1>Admin</h1>
+      {/* NEW (#105): is everything running? */}
+      <Link to="/admin/health" className="health-link">
+        🩺 System health →
+      </Link>
       <FeeSettings />
 
       <h2 className="admin-heading">Waiting for approval</h2>
