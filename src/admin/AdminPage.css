@@ -67,3 +67,10 @@
 .fee-switch input:checked::before {
   left: 21px;
 }
+
+/* ---------- NEW (backend #105): link to the System health page ---------- */
+.health-link {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
