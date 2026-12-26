@@ -4,7 +4,7 @@
 // 2. Shows each pending restaurant and each pending dish with its details
 // 3. Approve / Reject (with a reason) for each one, using ReviewButtons
 // NEW (#46): a restaurant shows its photo (the admin checks it is suitable) and a dish its emoji.
-// Platform fees (the settings form) come later with backend #48.
+// NEW (backend #48): 4. the "Platform fees" form at the top (FeeSettings)
 
 import { useEffect, useState } from "react";
 import { authFetch } from "../api";
@@ -12,6 +12,7 @@ import type { ApiStatus } from "../api";
 import OpeningHours from "../components/OpeningHours";
 import { cuisineEmoji } from "../cuisineEmoji"; // NEW (#46)
 import { allergenLabel, dishEmoji } from "../dishLabels"; // CHANGED (#46): + dishEmoji
+import FeeSettings from "./FeeSettings"; // NEW (#48)
 import ReviewButtons from "./ReviewButtons";
 import type { Pending } from "./adminTypes";
 import "../owner/OwnerPage.css"; // the same cards and buttons as the Owner dashboard
@@ -51,7 +52,11 @@ function AdminPage() {
 
   return (
     <main className="page owner-page">
-      <h1>Admin: waiting for approval</h1>
+      {/* NEW (#48): the platform fees, above the approval list */}
+      <h1>Admin</h1>
+      <FeeSettings />
+
+      <h2 className="admin-heading">Waiting for approval</h2>
       <p className="muted">
         Customers only see a restaurant or dish after it is approved here. Any
         change by an owner comes back to this list.

@@ -31,3 +31,39 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- NEW (#48): Platform fees form ---------- */
+.fee-settings h2 {
+  font-size: 20px;
+}
+
+/* The surcharge tick box drawn as an on/off switch:
+   appearance: none hides the normal box, the ::before circle slides right when ticked */
+.fee-switch input {
+  appearance: none;
+  width: 42px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--line);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+  flex: 0 0 auto;
+}
+.fee-switch input::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  transition: left 0.2s;
+}
+.fee-switch input:checked {
+  background: #2a7a4b;
+}
+.fee-switch input:checked::before {
+  left: 21px;
+}
