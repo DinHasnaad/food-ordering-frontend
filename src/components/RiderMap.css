@@ -1,0 +1,101 @@
+/* RiderMap.css (#128) - the "Track your rider" card, styled like the map mockup */
+
+/* ".order-card.map-card" (two classes) wins over the normal .order-card padding */
+.order-card.map-card {
+  padding: 0;
+  overflow: hidden;
+  position: relative; /* so the rider card can sit on top of the map */
+}
+
+.map-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  border-bottom: 1px solid #efe3d6;
+}
+
+.map-head h3 {
+  margin: 0;
+}
+
+/* Green "LIVE" text with a blinking dot */
+.map-live {
+  color: #2e7d4f;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.map-live i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #2fbf6a;
+  margin-right: 6px;
+  animation: map-blink 1s infinite;
+}
+
+@keyframes map-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* Leaflet needs a fixed height to draw into */
+.map-box {
+  height: 380px;
+  background: #f4efe6; /* shown behind the tiles while they load */
+}
+
+/* The round emoji markers (Leaflet divIcon) */
+.map-marker {
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 3px solid #b3341c;
+  border-radius: 50%;
+  font-size: 22px;
+}
+
+.map-marker.home {
+  border-color: #2e7d4f;
+}
+
+/* The rider pulses, so it's easy to spot */
+.map-marker.rider {
+  box-shadow: 0 0 0 0 rgba(179, 52, 28, 0.4);
+  animation: rider-pulse 1.4s infinite;
+}
+
+@keyframes rider-pulse {
+  70% {
+    box-shadow: 0 0 0 14px rgba(179, 52, 28, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(179, 52, 28, 0);
+  }
+}
+
+/* "Your rider" strip under the map (not on top of it, so it never hides a marker) */
+.rider-card {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 20px;
+  border-top: 1px solid #efe3d6;
+}
+
+.rider-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #dbe9fb;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+}
+
+.map-note {
+  padding: 8px 20px;
+}
