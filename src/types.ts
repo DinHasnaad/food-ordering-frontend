@@ -275,3 +275,24 @@ export type ReadyFastDish = {
   restaurant_id: number;
   restaurant_name: string;
 };
+
+// NEW (#128): one point on the rider map (GET /api/orders/{id}/map)
+export type MapPoint = {
+  lat: number;
+  lng: number;
+  label: string; // e.g. "Wrap Rapid" or "Your door"
+};
+
+// NEW (#128): everything the order page needs to draw the rider map
+export type OrderMap = {
+  order_id: number;
+  status: string;
+  restaurant: MapPoint;
+  customer: MapPoint | null; // null = no map (postcode not found)
+  route: [number, number][]; // [[lat, lng], ...] along the streets; [] = not planned yet
+  route_source: "road" | "straight" | null;
+  route_miles: number | null;
+  pickup_at: string | null;
+  estimated_delivery_at: string | null;
+  server_time: string;
+};

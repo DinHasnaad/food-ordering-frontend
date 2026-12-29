@@ -10,6 +10,8 @@
 //    It also reloads every 30 seconds, in case the live connection is down.
 // 4. NEW (#34): a Cancel order button (2-minute window, or very late); once cancelled,
 //    a red "Order cancelled" box with the refund replaces the countdown.
+// 5. NEW (#128): the "Track your rider" map under the steps (RiderMap.tsx), once the
+//    food is being prepared. The rider moves along the streets with the countdown.
 // The Checkout page sends customers here straight after paying, with justPaid = true.
 
 import { useEffect, useState } from "react";
@@ -22,6 +24,7 @@ import Countdown from "../components/Countdown";
 import RateOrder from "../components/RateOrder"; // NEW (#38)
 import RestaurantRatingsBox from "../components/RestaurantRatingsBox"; // NEW (#38)
 import CancelOrder from "../components/CancelOrder"; // NEW (#34)
+import RiderMap from "../components/RiderMap"; // NEW (#128)
 import { statusBadge, toClock } from "../orderStatus";
 
 import "./OrderPage.css";
@@ -263,6 +266,11 @@ function OrderPage() {
               onCancelled={() => setReloadKey(reloadKey + 1)}
             />
           </section>
+
+          {/* NEW (#128): the live rider map, from "Preparing" until "Delivered" */}
+          {["preparing", "out_for_delivery", "delivered"].includes(
+            order.status,
+          ) && <RiderMap orderId={order.id} status={order.status} />}
 
           <div className="order-bottom">
             {/* The dishes: "2 × " for more than one, size in brackets,
