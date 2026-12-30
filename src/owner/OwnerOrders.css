@@ -1,0 +1,112 @@
+/* OwnerOrders.css (NEW, owner orders) - the "Today's orders" tab */
+
+/* The two tab buttons at the top of the Owner dashboard */
+.owner-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 18px;
+  border-bottom: 1px solid #efe3d6;
+}
+
+.owner-tab {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 10px 14px;
+  font: inherit;
+  font-weight: 700;
+  color: #7a6a60;
+  cursor: pointer;
+}
+
+.owner-tab.active {
+  color: #b3341c;
+  border-bottom-color: #b3341c;
+}
+
+.owner-orders-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.owner-orders-head select {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #efe3d6;
+  font: inherit;
+}
+
+.owner-order-group h3 {
+  margin: 18px 0 10px;
+}
+
+/* Order cards side by side, as many as fit (one column on phones) */
+.owner-order-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.owner-order {
+  background: #fff;
+  border: 1px solid #efe3d6;
+  border-left: 5px solid #b3341c; /* red = still in the kitchen */
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.owner-order.out_for_delivery {
+  border-left-color: #1f4e8c;
+}
+
+.owner-order.delivered {
+  border-left-color: #2e7d4f;
+}
+
+.owner-order.cancelled {
+  border-left-color: #9a8f88;
+  opacity: 0.75;
+}
+
+.owner-order-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.owner-order ul {
+  margin: 10px 0;
+  padding-left: 18px;
+}
+
+.owner-order-time {
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.owner-order-badge {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: #fbe9e4;
+  color: #b3341c;
+}
+
+.owner-order-badge.out_for_delivery {
+  background: #e7f0fb;
+  color: #1f4e8c;
+}
+
+.owner-order-badge.delivered {
+  background: #e3f3e9;
+  color: #2e7d4f;
+}
+
+.owner-order-badge.cancelled {
+  background: #eee;
+  color: #6b625c;
+}
