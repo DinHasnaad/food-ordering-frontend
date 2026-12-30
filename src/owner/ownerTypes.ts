@@ -142,3 +142,34 @@ export function statusBadge(status: ReviewStatus): {
     return { text: "Rejected", className: "badge badge-red" };
   return { text: "Waiting for approval", className: "badge badge-orange" };
 }
+
+// NEW (owner orders): one dish line on an order (backend: OwnerOrderItemOut)
+export type OwnerOrderItem = {
+  name: string;
+  size_name: string | null;
+  quantity: number;
+  prep_minutes: number;
+};
+
+// NEW (owner orders): one order on the Orders tab (backend: OwnerOrderOut).
+// No customer name, address or phone: only the postcode area (e.g. "IG1").
+export type OwnerOrder = {
+  id: number;
+  order_number: string; // e.g. "ST-10030"
+  restaurant_id: number;
+  restaurant_name: string;
+  status: "paid" | "preparing" | "out_for_delivery" | "delivered" | "cancelled";
+  paid_at: string;
+  ready_at: string | null; // when the food should be ready for the rider
+  pickup_at: string | null; // when the rider collects it
+  cancelled_at: string | null;
+  items_subtotal: string; // money comes as text, e.g. "11.98" (exact Decimal on the backend)
+  delivery_area: string;
+  items: OwnerOrderItem[];
+};
+
+// NEW (owner orders): GET /api/owner/orders
+export type OwnerOrders = {
+  server_time: string; // the backend's clock, for "ready in 4:10"
+  orders: OwnerOrder[];
+};
