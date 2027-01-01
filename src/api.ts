@@ -4,6 +4,13 @@
 // Where the backend runs. Comes from .env (VITE_API_URL), e.g. http://127.0.0.1:8000
 export const API_URL: string = import.meta.env.VITE_API_URL;
 
+// NEW (#136): where the notification MICROSERVICE runs (the bell), a separate backend
+// program on its own port. Comes from .env (VITE_NOTIFICATIONS_URL), default port 8001.
+// Login, refresh and CSRF tokens still come from the main API (API_URL): the notification
+// service only CHECKS the same login token.
+export const NOTIFICATIONS_URL: string =
+  import.meta.env.VITE_NOTIFICATIONS_URL ?? "http://127.0.0.1:8001";
+
 // UNION TYPE: a request is always in exactly ONE of these 4 states.
 // TypeScript only allows "message" when the state is "failure".
 export type ApiStatus =
@@ -141,6 +148,8 @@ function refreshTokens(): Promise<boolean> {
 // 2. If the backend says 401 (access token ran out), it QUIETLY gets a new pair of tokens
 //    with refreshTokens() and tries once more. The customer never notices.
 // 3. If the refresh token doesn't work either, it forgets the tokens and tells AuthContext.
+// NEW (#136): path can also be a FULL address (starting with "http"), e.g. the notification
+// microservice: authFetch(`${NOTIFICATIONS_URL}/api/notifications`). Same token, same refresh.
 export async function authFetch(
   path: string,
   options: RequestInit = {},
@@ -149,7 +158,9 @@ export async function authFetch(
   async function send(): Promise<Response> {
     // NEW (#12): anything that is not a GET may change data, so it carries the CSRF token
     const changesData = (options.method ?? "GET") !== "GET";
-    return fetch(`${API_URL}${path}`, {
+    // NEW (#136): a full address is used as it is; a path goes to the main API
+    const url = path.startsWith("http") ? path : `${API_URL}${path}`;
+    return fetch(url, {
       ...options, // keep method, body etc. from the caller
       headers: {
         ...options.headers,
