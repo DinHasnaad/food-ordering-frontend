@@ -1,0 +1,69 @@
+/* LabelIcons.css (tile labels): the round label icons on the tiles, and the key above them */
+
+/* the row of icons on one tile */
+.label-icons {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0 8px;
+}
+
+/* one round icon: a solid coloured circle with a white symbol */
+.label-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%; /* 50% = a circle */
+  display: grid;
+  place-items: center; /* centre the symbol */
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); /* a soft shadow so it stands out */
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* the smaller icons in the key (not a class called "small": index.css already has one) */
+.label-key .label-icon {
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+}
+
+/* one strong colour per label, so the colour alone says what it is
+   (halal uses the same blue as the dish "☪ Halal" tag) */
+.label-icon.halal {
+  background: #2a5aa8; /* blue */
+}
+.label-icon.non_halal {
+  background: #555; /* dark grey */
+  font-size: 10px; /* "NH" is two letters, so a little smaller */
+}
+.label-icon.veg {
+  background: #2e7d32; /* green, like the pressed Veg button */
+}
+.label-icon.vegan {
+  background: #00796b; /* teal */
+  font-size: 12px;
+}
+.label-icon.fish {
+  background: #1565c0; /* sea blue */
+}
+.label-key .label-icon.non_halal,
+.label-key .label-icon.vegan {
+  font-size: 9px;
+}
+
+/* the key: icons with their meaning, in one line that wraps on a phone */
+.label-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.label-key > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

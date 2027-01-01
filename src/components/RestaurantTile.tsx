@@ -1,5 +1,6 @@
 // RestaurantTile.tsx
 // One restaurant on the Home page: picture, name, cuisine, open/closed badge, delivery fee.
+// NEW (tile labels): round icons under the description (halal, non-halal, veg, vegan, fish).
 // The whole tile is a Link, so clicking anywhere on it opens that restaurant's menu.
 // (Called "Tile" so its name doesn't clash with the RestaurantCard TYPE in types.ts.)
 
@@ -7,6 +8,7 @@ import { Link } from "react-router-dom";
 import type { RestaurantCard } from "../types";
 import RatingBadge from "./RatingBadge"; // NEW (#38)
 import { cuisineEmoji } from "../cuisineEmoji";
+import { LabelIcons } from "./LabelIcons"; // NEW (tile labels)
 
 // The placeholder emoji for each cuisine now lives in cuisineEmoji.ts (shared with the
 // cuisine buttons on the Home page)
@@ -44,6 +46,9 @@ function RestaurantTile({ restaurant, matchingDishes }: RestaurantTileProps) {
         />
       </div>
       <p className="muted">{restaurant.description ?? restaurant.cuisine}</p>
+
+      {/* NEW (tile labels): ☪ NH 🌱 VG 🐟, worked out by the backend from the dishes */}
+      <LabelIcons labels={restaurant.labels} />
 
       {/* NEW (#36): which dishes matched the search, e.g. "🔎 Chicken Tikka Wrap" */}
       {matchingDishes && matchingDishes.length > 0 && (

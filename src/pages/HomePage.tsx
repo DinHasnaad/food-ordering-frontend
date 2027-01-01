@@ -13,6 +13,7 @@
 // (GET /api/restaurants?halal=halal). A diet button and a halal button can be on
 // together; the backend keeps restaurants that pass both (Rules 25-26).
 // Loads GET /api/restaurants (no login needed). Open restaurants come first (backend #28).
+// NEW (tile labels): a key above the tiles explains the round label icons on each tile.
 // NEW (#42): a "Ready fast near you" row of the 5 quickest dishes, above the restaurants.
 // NEW (#17): asks where to deliver (browser location or postcode), remembers it
 // in a cookie for 30 days, then shows only restaurants that deliver there, nearest first.
@@ -22,6 +23,7 @@ import { getJson } from "../api";
 import type { ApiStatus } from "../api";
 import type { RestaurantCard, SearchResult } from "../types";
 import RestaurantTile from "../components/RestaurantTile";
+import { LabelKey } from "../components/LabelIcons"; // NEW (tile labels)
 import ReadyFastRow from "../components/ReadyFastRow"; // NEW (#42)
 import { cuisineEmoji } from "../cuisineEmoji"; // NEW: the same emoji as the tiles
 import LocationBar from "../components/LocationBar"; // NEW (#17)
@@ -296,6 +298,8 @@ function HomePage() {
               “pizza” or “chai”.
             </p>
           )}
+          {/* NEW (tile labels): the key for the icons, only when there are results */}
+          {results.length > 0 && <LabelKey />}
           {/* Each tile also lists the dishes that matched (🔎 Chicken Wrap, ...) */}
           <div className="restaurant-grid">
             {results.map((restaurant) => (
@@ -404,6 +408,9 @@ function HomePage() {
                   : "No restaurants found."}
             </p>
           )}
+
+          {/* NEW (tile labels): the key for the icons, only when there are tiles */}
+          {shown.length > 0 && <LabelKey />}
 
           <div className="restaurant-grid">
             {shown.map((restaurant) => (

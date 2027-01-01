@@ -86,6 +86,7 @@ export type RestaurantCard = {
   is_quick: boolean | null; // NEW (#72): true = arrives within 20 minutes (the SnackTrack promise)
   rating_average: number | null; // NEW (#38): e.g. 4.3; null = no ratings yet ("New")
   rating_count: number; // NEW (#38)
+  labels: string[]; // NEW (tile labels): e.g. ["halal", "veg", "fish"]; [] = no icons
 };
 
 // NEW (#6): one line in the cart (backend: CartLineOut)
