@@ -1,5 +1,6 @@
 // Bell.tsx (#35) - the 🔔 in the top menu (logged-in customers only)
-// 1. Loads GET /api/notifications: the red number (unread) + my latest notifications.
+// 1. Loads GET /api/notifications from the notification MICROSERVICE (port 8001, #136):
+//    the red number (unread) + my latest notifications.
 // 2. Loads again when the live connection says an order changed (1 second later, because
 //    the Kafka notification consumer saves the message to MongoDB a moment after the
 //    status changes), and every 30 seconds as a back-up.
@@ -9,7 +10,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { authFetch } from "../api";
+import { authFetch, NOTIFICATIONS_URL } from "../api"; // CHANGED (#136)
 import { listenToOrders } from "../liveOrders";
 import { toClock } from "../orderStatus";
 import type { Bell as BellData } from "../types";
@@ -30,7 +31,8 @@ function Bell() {
   // Load now, after every live order change, and every RELOAD_SECONDS
   useEffect(() => {
     async function load() {
-      const result = await authFetch("/api/notifications");
+      // CHANGED (#136): the bell now comes from the notification microservice (port 8001)
+      const result = await authFetch(`${NOTIFICATIONS_URL}/api/notifications`);
       if (result.status.state === "success") {
         setBell(result.data as BellData);
       }
@@ -62,7 +64,9 @@ function Bell() {
     setOpen(opening);
     if (opening && bell.unread_count > 0) {
       setBell({ ...bell, unread_count: 0 });
-      await authFetch("/api/notifications/read", { method: "POST" });
+      await authFetch(`${NOTIFICATIONS_URL}/api/notifications/read`, {
+        method: "POST",
+      });
     }
   }
 

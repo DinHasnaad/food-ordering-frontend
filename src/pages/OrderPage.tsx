@@ -1,7 +1,8 @@
 // OrderPage.tsx (#33, #54, #32, #35) - one order, laid out like screenshot 06
 // Address: /orders/:id   e.g. /orders/12
 // 1. Loads GET /api/orders/{id} (my order only; someone else's gives 404)
-//    and GET /api/orders/{id}/notifications (the bell messages, from MongoDB).
+//    and the bell messages from the notification microservice (#136):
+//    GET <NOTIFICATIONS_URL>/api/notifications/order/{id}
 // 2. Left: the live countdown + "How we worked it out".
 //    Right: the 4 status steps + the latest bell message, then the dishes and the delivery details.
 // 3. LIVE (#32): keeps a Server-Sent Events connection to GET /api/live/orders open.
@@ -16,7 +17,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { authFetch } from "../api";
+import { authFetch, NOTIFICATIONS_URL } from "../api"; // CHANGED (#136)
 import { listenToOrders } from "../liveOrders";
 import type { ApiStatus } from "../api";
 import type { OrderDetail, OrderNotification } from "../types";
@@ -73,7 +74,10 @@ function OrderPage() {
       if (result.status.state === "success") {
         setOrder(result.data as OrderDetail);
         // The bell messages are extra: if they fail to load, the page still works
-        const bell = await authFetch(`/api/orders/${id}/notifications`);
+        // CHANGED (#136): from the notification microservice (port 8001)
+        const bell = await authFetch(
+          `${NOTIFICATIONS_URL}/api/notifications/order/${id}`,
+        );
         if (bell.status.state === "success") {
           setNotifications(bell.data as OrderNotification[]);
         }
