@@ -105,6 +105,34 @@
   border-color: var(--ink);
 }
 
+/* NEW (home diet filters): the Veg / Non-veg buttons get their own colour when pressed,
+   so they stand out from the cuisine buttons */
+.chip.diet-chip.veg.active {
+  background: #2e7d32; /* green */
+  border-color: #2e7d32;
+}
+.chip.diet-chip.non_veg.active {
+  background: #b3261e; /* red */
+  border-color: #b3261e;
+}
+/* NEW (halal buttons): Halal = blue (the same blue as the dish "☪ Halal" tag),
+   Non-halal = dark grey */
+.chip.diet-chip.halal.active {
+  background: #2a5aa8;
+  border-color: #2a5aa8;
+}
+.chip.diet-chip.non_halal.active {
+  background: #555;
+  border-color: #555;
+}
+/* a small gap between the diet buttons and the cuisine buttons */
+.chip-gap {
+  width: 1px;
+  align-self: stretch;
+  background: var(--line);
+  margin: 4px 6px;
+}
+
 /* "Restaurants" on the left, "5 open now" on the right */
 .home-heading {
   display: flex;

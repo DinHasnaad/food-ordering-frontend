@@ -5,6 +5,13 @@
 // NEW (#36): a search box in the hero. Results appear as you type (from 3 letters) or when
 // Search is pressed, from GET /api/restaurants/search; they replace the restaurant list
 // until the search is cleared.
+// NEW (home diet filters): "🌱 Veg" and "🍗 Non-veg" buttons next to the cuisine buttons.
+// They ask the backend (GET /api/restaurants?diet=veg) for restaurants with such dishes,
+// and work together with a cuisine button. Searching "non-halal", "halal", "vegan" etc.
+// is handled by the backend search (Rule 23), so the search box needed no change.
+// NEW (halal buttons): "☪ Halal" and "Non-halal" buttons after the diet buttons
+// (GET /api/restaurants?halal=halal). A diet button and a halal button can be on
+// together; the backend keeps restaurants that pass both (Rules 25-26).
 // Loads GET /api/restaurants (no login needed). Open restaurants come first (backend #28).
 // NEW (#42): a "Ready fast near you" row of the 5 quickest dishes, above the restaurants.
 // NEW (#17): asks where to deliver (browser location or postcode), remembers it
@@ -21,6 +28,20 @@ import LocationBar from "../components/LocationBar"; // NEW (#17)
 import { loadLocation, LOCATION_CHANGED, saveLocation } from "../location"; // NEW (#17, #23)
 import type { DeliveryLocation } from "../location"; // NEW (#17)
 import "./HomePage.css"; // styles for the Home page and its tiles
+
+// NEW (home diet filters): the diet buttons and the value each one sends to the backend
+type DietButton = "" | "veg" | "non_veg";
+const DIET_BUTTONS: { value: "veg" | "non_veg"; label: string }[] = [
+  { value: "veg", label: "🌱 Veg" },
+  { value: "non_veg", label: "🍗 Non-veg" },
+];
+
+// NEW (halal buttons): the halal buttons and the value each one sends to the backend
+type HalalButton = "" | "halal" | "non_halal";
+const HALAL_BUTTONS: { value: "halal" | "non_halal"; label: string }[] = [
+  { value: "halal", label: "☪ Halal" },
+  { value: "non_halal", label: "Non-halal" },
+];
 
 // NEW (#36): search as you type only from this many letters (fewer = too many results)
 const SEARCH_FROM_LETTERS = 3;
@@ -57,6 +78,10 @@ function HomePage() {
   const [restaurants, setRestaurants] = useState<RestaurantCard[]>([]);
   // Which cuisine button is pressed. "All" = no filter.
   const [cuisine, setCuisine] = useState("All");
+  // NEW (home diet filters): which diet button is pressed. "" = none.
+  const [diet, setDiet] = useState<DietButton>("");
+  // NEW (halal buttons): which halal button is pressed. "" = none.
+  const [halal, setHalal] = useState<HalalButton>("");
   // NEW (#17): where to deliver. Starts with what the cookie remembers (null = don't know yet).
   // "() => loadLocation()" = read the cookie only once, when the page first opens.
   const [location, setLocation] = useState<DeliveryLocation | null>(() =>
@@ -85,9 +110,20 @@ function HomePage() {
   useEffect(() => {
     async function load() {
       setStatus({ state: "loading" });
-      const path = location
-        ? `/api/restaurants?lat=${location.latitude}&lng=${location.longitude}`
-        : "/api/restaurants";
+      // URLSearchParams builds "lat=..&lng=..&diet=veg" and makes each value safe
+      const params = new URLSearchParams();
+      if (location) {
+        params.set("lat", String(location.latitude));
+        params.set("lng", String(location.longitude));
+      }
+      if (diet !== "") {
+        params.set("diet", diet); // NEW (home diet filters): backend Rule 22
+      }
+      if (halal !== "") {
+        params.set("halal", halal); // NEW (halal buttons): backend Rule 25
+      }
+      const query = params.toString();
+      const path = query ? `/api/restaurants?${query}` : "/api/restaurants";
       const result = await getJson(path);
       setStatus(result.status);
       if (result.status.state === "success") {
@@ -95,7 +131,7 @@ function HomePage() {
       }
     }
     load();
-  }, [location]); // [location] = run again when the location changes
+  }, [location, diet, halal]); // run again when the location or a button changes
 
   // NEW (#36): ask the backend. Called by the timer below (typing) and by the Search button.
   // With a location, the backend keeps only restaurants that deliver there (Rule 16).
@@ -148,6 +184,28 @@ function HomePage() {
   // The filter buttons: "All" plus each cuisine once.
   // new Set(...) removes duplicates; [...] turns it back into a normal array.
   const cuisines = ["All", ...new Set(restaurants.map((r) => r.cuisine))];
+
+  // NEW (home diet filters): pressing a diet button turns it on; pressing it again turns
+  // it off. Only one can be on at a time.
+  function toggleDiet(button: DietButton) {
+    setDiet(diet === button ? "" : button);
+  }
+
+  // NEW (halal buttons): the same on/off idea for Halal and Non-halal (one at a time)
+  function toggleHalal(button: HalalButton) {
+    setHalal(halal === button ? "" : button);
+  }
+
+  // NEW (halal buttons): true when any diet or halal button is on
+  const labelButtonOn = diet !== "" || halal !== "";
+
+  // NEW (home diet filters): "All" clears the cuisine AND the diet button
+  // NEW (halal buttons): ...and the halal button
+  function showAll() {
+    setCuisine("All");
+    setDiet("");
+    setHalal("");
+  }
 
   // The tiles to show: all of them, or only the chosen cuisine
   const shown =
@@ -258,15 +316,58 @@ function HomePage() {
           {/* Cuisine filter buttons. The pressed one gets the "active" class (dark).
           NEW: each cuisine has its emoji in front ("All" has none) */}
           <div className="cuisine-filters">
-            {cuisines.map((name) => (
+            {/* "All" is pressed only when no cuisine AND no diet/halal button is on */}
+            <button
+              className={
+                cuisine === "All" && !labelButtonOn ? "chip active" : "chip"
+              }
+              onClick={showAll}
+            >
+              All
+            </button>
+            {/* NEW (home diet filters): the two diet buttons, then a small gap */}
+            {DIET_BUTTONS.map((button) => (
               <button
-                key={name}
-                className={name === cuisine ? "chip active" : "chip"}
-                onClick={() => setCuisine(name)}
+                key={button.value}
+                className={
+                  diet === button.value
+                    ? `chip diet-chip ${button.value} active`
+                    : `chip diet-chip ${button.value}`
+                }
+                aria-pressed={diet === button.value}
+                onClick={() => toggleDiet(button.value)}
               >
-                {name === "All" ? name : `${cuisineEmoji(name)} ${name}`}
+                {button.label}
               </button>
             ))}
+            {/* NEW (halal buttons): the two halal buttons, same style as the diet ones */}
+            {HALAL_BUTTONS.map((button) => (
+              <button
+                key={button.value}
+                className={
+                  halal === button.value
+                    ? `chip diet-chip ${button.value} active`
+                    : `chip diet-chip ${button.value}`
+                }
+                aria-pressed={halal === button.value}
+                onClick={() => toggleHalal(button.value)}
+              >
+                {button.label}
+              </button>
+            ))}
+            <span className="chip-gap" aria-hidden="true" />
+            {/* The cuisine buttons ("All" is already shown above, so it is skipped) */}
+            {cuisines
+              .filter((name) => name !== "All")
+              .map((name) => (
+                <button
+                  key={name}
+                  className={name === cuisine ? "chip active" : "chip"}
+                  onClick={() => setCuisine(name)}
+                >
+                  {`${cuisineEmoji(name)} ${name}`}
+                </button>
+              ))}
           </div>
 
           {/* NEW (#42): the 5 quickest dishes nearby (hidden when there are none) */}
@@ -296,9 +397,11 @@ function HomePage() {
           {status.state === "success" && shown.length === 0 && (
             <p className="muted">
               {/* NEW (#17): a friendlier message when nobody delivers to this location */}
-              {location
-                ? `No restaurants deliver to ${location.label} yet. Try another postcode.`
-                : "No restaurants found."}
+              {labelButtonOn
+                ? "No restaurants match these buttons. Press All to see every restaurant."
+                : location
+                  ? `No restaurants deliver to ${location.label} yet. Try another postcode.`
+                  : "No restaurants found."}
             </p>
           )}
 
